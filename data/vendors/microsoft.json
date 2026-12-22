@@ -18,6 +18,7 @@
     {
       "id": "mai-code-1-1-flash",
       "name": "MAI-Code-1.1-Flash",
+      "older": true,
       "contextWindow": 256000,
       "pricing": {
         "standard": { "inputPer1M": 0.2, "cachedInputPer1M": 0.02, "outputPer1M": 1.2 }

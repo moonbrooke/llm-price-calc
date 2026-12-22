@@ -35,6 +35,7 @@ const DEFAULTS = {
   hitRate: 50, // percent, used in "rate" mode
   period: "any", // "auto" | "any" | "peak" | "offPeak"
   sort: "total-asc",
+  hideOlderModels: true, // previous-generation models ("older": true in data) hidden from the table
 };
 
 const state = {
@@ -222,6 +223,7 @@ function renderTable() {
   const query = state.search.trim().toLowerCase();
   const filtered = allResults.filter((r) => {
     if (state.vendorFilter !== "all" && r.vendor.id !== state.vendorFilter) return false;
+    if (state.hideOlderModels && r.model.older) return false;
     if (state.pinnedOnly && !state.pinned.has(r.key)) return false;
     if (
       query &&
@@ -253,6 +255,7 @@ function renderTable() {
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-semibold break-words">${escapeHTML(r.model.name)}</span>
               ${isCheapest ? `<span class="badge-solid">Cheapest</span>` : ""}
+              ${r.model.older ? `<span class="badge-outline">Older</span>` : ""}
               ${r.differentiated ? `<span class="badge-outline">${escapeHTML(r.periodLabel.replace(" rates", ""))}</span>` : ""}
             </div>
             <p class="mt-0.5 text-xs text-muted">${escapeHTML(r.vendor.name)}${
@@ -408,6 +411,7 @@ function applyStateToForm() {
   els.cachedTokens.value = state.cachedTokens;
   els.hitRateNumber.value = state.hitRate;
   els.sortBy.value = state.sort;
+  els.hideOlderModels.checked = state.hideOlderModels;
   setSegmented(els.periodMode, state.period);
   setCacheMode(state.cacheMode);
 }
@@ -476,6 +480,11 @@ function bindEvents() {
     renderTable();
   });
 
+  els.hideOlderModels.addEventListener("change", () => {
+    state.hideOlderModels = els.hideOlderModels.checked;
+    renderTable();
+  });
+
   els.pinnedOnly.addEventListener("change", () => {
     state.pinnedOnly = els.pinnedOnly.checked;
     renderTable();
@@ -530,6 +539,7 @@ async function init() {
     searchInput: "search-input",
     vendorFilter: "vendor-filter",
     sortBy: "sort-by",
+    hideOlderModels: "hide-older-models",
     pinnedOnly: "pinned-only",
     resultCount: "result-count",
     resultsBody: "results-body",

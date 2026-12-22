@@ -9,6 +9,7 @@
     {
       "id": "nova-2-pro",
       "name": "Amazon Nova 2 Pro",
+      "older": true,
       "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 1.25, "cachedInputPer1M": null, "outputPer1M": 10 }
@@ -27,6 +28,7 @@
     {
       "id": "nova-pro",
       "name": "Amazon Nova Pro",
+      "older": true,
       "contextWindow": 300000,
       "pricing": {
         "standard": { "inputPer1M": 0.8, "cachedInputPer1M": 0.2, "outputPer1M": 3.2 }
@@ -36,6 +38,7 @@
     {
       "id": "nova-2-lite",
       "name": "Amazon Nova 2 Lite",
+      "older": true,
       "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.075, "outputPer1M": 2.5 }
@@ -45,6 +48,7 @@
     {
       "id": "nova-2-omni",
       "name": "Amazon Nova 2 Omni",
+      "older": true,
       "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 0.3, "cachedInputPer1M": null, "outputPer1M": 2.5 }
@@ -54,6 +58,7 @@
     {
       "id": "nova-lite",
       "name": "Amazon Nova Lite",
+      "older": true,
       "contextWindow": 300000,
       "pricing": {
         "standard": { "inputPer1M": 0.06, "cachedInputPer1M": 0.015, "outputPer1M": 0.24 }
@@ -63,6 +68,7 @@
     {
       "id": "nova-micro",
       "name": "Amazon Nova Micro",
+      "older": true,
       "contextWindow": 128000,
       "pricing": {
         "standard": { "inputPer1M": 0.035, "cachedInputPer1M": 0.00875, "outputPer1M": 0.14 }

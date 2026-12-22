@@ -27,6 +27,7 @@
     {
       "id": "step-3-5-flash",
       "name": "Step 3.5 Flash",
+      "older": true,
       "contextWindow": 256000,
       "pricing": {
         "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.02, "outputPer1M": 0.3 }
@@ -36,6 +37,7 @@
     {
       "id": "step-1o-turbo-vision",
       "name": "Step-1o Turbo Vision",
+      "older": true,
       "contextWindow": 32000,
       "pricing": {
         "standard": { "inputPer1M": 0.36, "cachedInputPer1M": 0.07, "outputPer1M": 1.15 }

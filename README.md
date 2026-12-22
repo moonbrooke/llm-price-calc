@@ -99,6 +99,11 @@ Rules the calculator follows:
   whichever rate set the model actually defines.
 - Cached tokens are a subset of input tokens and are clamped to the
   input total.
+- `"older": true` (optional, per model) marks a previous-generation model
+  superseded by a newer one in the same family. The results table hides
+  older models by default; untick "Hide older models" (next to "Selected
+  only") to show them, badged "Older". The pricing reference below the
+  table always lists every model.
 
 ### Adding or updating a vendor/model
 

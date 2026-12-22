@@ -17,6 +17,7 @@
     {
       "id": "glm-5-3",
       "name": "GLM-5.3",
+      "older": true,
       "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 1.4, "cachedInputPer1M": 0.26, "outputPer1M": 4.4 }
@@ -26,6 +27,7 @@
     {
       "id": "glm-5",
       "name": "GLM-5",
+      "older": true,
       "pricing": {
         "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.2, "outputPer1M": 3.2 }
       },

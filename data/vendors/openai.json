@@ -41,6 +41,7 @@
     {
       "id": "gpt-5-4-mini",
       "name": "GPT-5.4 Mini",
+      "older": true,
       "pricing": {
         "standard": { "inputPer1M": 0.75, "cachedInputPer1M": 0.075, "outputPer1M": 4.5 }
       },

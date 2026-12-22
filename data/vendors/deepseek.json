@@ -16,7 +16,7 @@
   "models": [
     {
       "id": "deepseek-flash",
-      "name": "DeepSeek V4.1 Flash",
+      "name": "DeepSeek V4.1 Flash (Latest)",
       "contextWindow": 1000000,
       "pricing": {
         "peak": { "inputPer1M": 0.3, "cachedInputPer1M": 0.006, "outputPer1M": 1.2 },

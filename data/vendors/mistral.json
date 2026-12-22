@@ -17,6 +17,7 @@
     {
       "id": "magistral-medium",
       "name": "Magistral Medium",
+      "older": true,
       "pricing": {
         "standard": { "inputPer1M": 2, "cachedInputPer1M": null, "outputPer1M": 5 }
       },

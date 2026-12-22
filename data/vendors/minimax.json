@@ -36,6 +36,7 @@
     {
       "id": "minimax-m3",
       "name": "MiniMax M3",
+      "older": true,
       "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.06, "outputPer1M": 1.2 }
