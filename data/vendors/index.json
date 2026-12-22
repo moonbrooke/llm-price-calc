@@ -11,6 +11,7 @@
     "alibaba.json",
     "zhipu.json",
     "cohere.json",
-    "microsoft.json"
+    "microsoft.json",
+    "amazon.json"
   ]
 }

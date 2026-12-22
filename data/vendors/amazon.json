@@ -1,0 +1,73 @@
+{
+  "vendor": {
+    "id": "amazon",
+    "name": "Amazon",
+    "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+    "asOf": "2026-12-22"
+  },
+  "models": [
+    {
+      "id": "nova-2-pro",
+      "name": "Amazon Nova 2 Pro",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 1.25, "cachedInputPer1M": null, "outputPer1M": 10 }
+      },
+      "notes": "Preview — early access for Nova Forge customers via account team. Global cross-Region Standard text rates; US profile is 10% higher. No cache-read rate is published; cached tokens are billed at the standard input rate here."
+    },
+    {
+      "id": "ergo-1-0",
+      "name": "Amazon Ergo 1.0",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.03, "outputPer1M": 3 }
+      },
+      "notes": "Global cross-Region Standard rates; US profile is $1.10 / $0.033 cached / $3.30. Cache-write (30 min TTL) is $1.25 per 1M. Open weights under the Amazon Ergo Open-Weights License."
+    },
+    {
+      "id": "nova-pro",
+      "name": "Amazon Nova Pro",
+      "contextWindow": 300000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.8, "cachedInputPer1M": 0.2, "outputPer1M": 3.2 }
+      },
+      "notes": "Standard on-demand rates. Latency-optimized option is $1.00 / $4.00 per 1M — see source."
+    },
+    {
+      "id": "nova-2-lite",
+      "name": "Amazon Nova 2 Lite",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.075, "outputPer1M": 2.5 }
+      },
+      "notes": "Global cross-Region Standard rates; US in-Region profile is $0.33 / $0.0825 cached / $2.75."
+    },
+    {
+      "id": "nova-2-omni",
+      "name": "Amazon Nova 2 Omni",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": null, "outputPer1M": 2.5 }
+      },
+      "notes": "Preview — early access for Nova Forge customers. Text rates are Global Standard (US in-Region output $2.80); image output is billed separately at $40 per 1M tokens. No cache-read rate is published; cached tokens are billed at the standard input rate here."
+    },
+    {
+      "id": "nova-lite",
+      "name": "Amazon Nova Lite",
+      "contextWindow": 300000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.06, "cachedInputPer1M": 0.015, "outputPer1M": 0.24 }
+      },
+      "notes": "Standard on-demand rates."
+    },
+    {
+      "id": "nova-micro",
+      "name": "Amazon Nova Micro",
+      "contextWindow": 128000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.035, "cachedInputPer1M": 0.00875, "outputPer1M": 0.14 }
+      },
+      "notes": "Text-only model. Standard on-demand rates."
+    }
+  ]
+}
