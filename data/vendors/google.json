@@ -1,0 +1,50 @@
+{
+  "vendor": {
+    "id": "google",
+    "name": "Google",
+    "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+    "asOf": "2026-12-22"
+  },
+  "models": [
+    {
+      "id": "gemini-4-carbon",
+      "name": "Gemini 4 Carbon",
+      "pricing": {
+        "standard": { "inputPer1M": 4, "cachedInputPer1M": 0.2, "outputPer1M": 20 }
+      },
+      "notes": "Standard paid tier. Output price includes thinking tokens. Implicit caching only."
+    },
+    {
+      "id": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "pricing": {
+        "standard": { "inputPer1M": 3, "cachedInputPer1M": 0.15, "outputPer1M": 15 }
+      },
+      "notes": "Standard paid tier. Output price includes thinking tokens. Implicit caching only."
+    },
+    {
+      "id": "gemini-3-1-pro-preview",
+      "name": "Gemini 3.1 Pro Preview",
+      "pricing": {
+        "standard": { "inputPer1M": 2, "cachedInputPer1M": 0.2, "outputPer1M": 12 }
+      },
+      "notes": "Standard paid tier for prompts up to 200K tokens; higher rates above 200K — see source. Context-cache storage is billed separately."
+    },
+    {
+      "id": "gemini-3-8-flash",
+      "name": "Gemini 3.8 Flash",
+      "pricing": {
+        "standard": { "inputPer1M": 0.75, "cachedInputPer1M": 0.075, "outputPer1M": 3.75 }
+      },
+      "notes": "Standard paid tier through 2026-12-31; scheduled to double on 2027-01-01 — see source."
+    },
+    {
+      "id": "gemini-3-5-flash-lite",
+      "name": "Gemini 3.5 Flash-Lite",
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.03, "outputPer1M": 2.5 }
+      },
+      "notes": "Standard paid tier (text/image/video/audio input). Context-cache storage is billed separately."
+    }
+  ]
+}

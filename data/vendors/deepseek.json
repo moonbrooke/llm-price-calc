@@ -1,0 +1,38 @@
+{
+  "vendor": {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
+    "asOf": "2026-12-22",
+    "peakSchedule": {
+      "days": [1, 2, 3, 4, 5],
+      "rangesUtc": [
+        { "start": "01:00", "end": "04:00" },
+        { "start": "06:00", "end": "10:00" }
+      ],
+      "note": "Peak hours are 01:00–04:00 and 06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays. All other hours are off-peak. Auto mode ignores holidays."
+    }
+  },
+  "models": [
+    {
+      "id": "deepseek-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "contextWindow": 1000000,
+      "pricing": {
+        "peak": { "inputPer1M": 0.3, "cachedInputPer1M": 0.006, "outputPer1M": 1.2 },
+        "offPeak": { "inputPer1M": 0.15, "cachedInputPer1M": 0.003, "outputPer1M": 0.6 }
+      },
+      "notes": "Served by DeepSeek-V4.1-Flash-1214 (model id: deepseek-flash). Max output 384K tokens."
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro",
+      "contextWindow": 1000000,
+      "pricing": {
+        "peak": { "inputPer1M": 1.32, "cachedInputPer1M": 0.044, "outputPer1M": 3.96 },
+        "offPeak": { "inputPer1M": 0.66, "cachedInputPer1M": 0.022, "outputPer1M": 1.98 }
+      },
+      "notes": "Off-peak rates are half of peak rates."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "vendors": [
+    "anthropic.json",
+    "openai.json",
+    "google.json",
+    "deepseek.json",
+    "xai.json",
+    "mistral.json",
+    "meta.json",
+    "moonshot.json",
+    "alibaba.json",
+    "zhipu.json",
+    "cohere.json"
+  ]
+}

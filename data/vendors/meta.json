@@ -1,0 +1,35 @@
+{
+  "vendor": {
+    "id": "meta",
+    "name": "Meta",
+    "sourceUrl": "https://ai.developer.meta.com/docs/pricing-rate-limits",
+    "asOf": "2026-12-22"
+  },
+  "models": [
+    {
+      "id": "muse-wonder-1-0",
+      "name": "Muse Wonder 1.0",
+      "pricing": {
+        "standard": { "inputPer1M": 4, "cachedInputPer1M": 0.2, "outputPer1M": 20 }
+      },
+      "notes": "Meta Model API, Standard mode. No long-context premium."
+    },
+    {
+      "id": "muse-spark",
+      "name": "Muse Spark 1.3",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 1.25, "cachedInputPer1M": 0.15, "outputPer1M": 4.25 }
+      },
+      "notes": "Muse Spark 1.3, 1.2 and 1.1 share these Standard-mode rates on Meta Model API. Web-search grounding ($2.50/1K queries) is billed separately."
+    },
+    {
+      "id": "muse-ember-1-1",
+      "name": "Muse Ember 1.1",
+      "pricing": {
+        "standard": { "inputPer1M": 0.07, "cachedInputPer1M": 0.002, "outputPer1M": 0.35 }
+      },
+      "notes": "Muse Ember 1.1 charges the same rate at any context length. Ember 1.0 has a higher tier above 200K input tokens — see source."
+    }
+  ]
+}

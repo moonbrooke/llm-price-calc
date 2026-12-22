@@ -1,0 +1,46 @@
+{
+  "vendor": {
+    "id": "cohere",
+    "name": "Cohere",
+    "sourceUrl": "https://cohere.com/pricing",
+    "asOf": "2026-12-22"
+  },
+  "models": [
+    {
+      "id": "command-a-plus",
+      "name": "Command A+",
+      "contextWindow": 128000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.15, "outputPer1M": 1.5 }
+      },
+      "notes": "Cohere API list prices (command-a-plus-05-2026)."
+    },
+    {
+      "id": "command-a",
+      "name": "Command A",
+      "contextWindow": 256000,
+      "pricing": {
+        "standard": { "inputPer1M": 2.5, "cachedInputPer1M": null, "outputPer1M": 10 }
+      },
+      "notes": "No cached-input rate is published; cached tokens are billed at the standard input rate here."
+    },
+    {
+      "id": "command-a-reasoning",
+      "name": "Command A Reasoning",
+      "contextWindow": 256000,
+      "pricing": {
+        "standard": { "inputPer1M": 2.5, "cachedInputPer1M": null, "outputPer1M": 10 }
+      },
+      "notes": "Cohere API list prices. No cached-input rate is published; cached tokens are billed at the standard input rate here. Cloud-hosted prices (e.g. OCI) differ."
+    },
+    {
+      "id": "aya-expanse-32b",
+      "name": "Aya Expanse 32B",
+      "contextWindow": 128000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.5, "cachedInputPer1M": null, "outputPer1M": 1.5 }
+      },
+      "notes": "No cached-input rate is published; cached tokens are billed at the standard input rate here."
+    }
+  ]
+}

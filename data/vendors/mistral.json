@@ -1,0 +1,50 @@
+{
+  "vendor": {
+    "id": "mistral",
+    "name": "Mistral AI",
+    "sourceUrl": "https://docs.mistral.ai/inference/pricing",
+    "asOf": "2026-12-22"
+  },
+  "models": [
+    {
+      "id": "mistral-large-4",
+      "name": "Mistral Large 4",
+      "pricing": {
+        "standard": { "inputPer1M": 0.7, "cachedInputPer1M": 0.07, "outputPer1M": 2.1 }
+      },
+      "notes": "Standard tier (global endpoints)."
+    },
+    {
+      "id": "magistral-medium",
+      "name": "Magistral Medium",
+      "pricing": {
+        "standard": { "inputPer1M": 2, "cachedInputPer1M": null, "outputPer1M": 5 }
+      },
+      "notes": "No cached-input rate is published; cached tokens are billed at the standard input rate here."
+    },
+    {
+      "id": "mistral-small-4",
+      "name": "Mistral Small 4",
+      "pricing": {
+        "standard": { "inputPer1M": 0.15, "cachedInputPer1M": null, "outputPer1M": 0.6 }
+      },
+      "notes": "No cached-input rate is published; cached tokens are billed at the standard input rate here."
+    },
+    {
+      "id": "mistral-5-flash",
+      "name": "Mistral 5 Flash",
+      "pricing": {
+        "standard": { "inputPer1M": 0.21, "cachedInputPer1M": 0.025, "outputPer1M": 0.6 }
+      },
+      "notes": "Standard tier (global endpoints)."
+    },
+    {
+      "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano",
+      "pricing": {
+        "standard": { "inputPer1M": 0.105, "cachedInputPer1M": 0.0125, "outputPer1M": 0.3 }
+      },
+      "notes": "Standard tier (global endpoints)."
+    }
+  ]
+}

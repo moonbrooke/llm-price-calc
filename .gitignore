@@ -1,0 +1,22 @@
+# Dependencies (none required for the static site, but ignore if installed)
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local env / misc
+.env
+.env.local

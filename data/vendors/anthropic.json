@@ -1,0 +1,42 @@
+{
+  "vendor": {
+    "id": "anthropic",
+    "name": "Anthropic",
+    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "asOf": "2026-12-22"
+  },
+  "models": [
+    {
+      "id": "claude-fable-5-2",
+      "name": "Claude Fable 5.2",
+      "pricing": {
+        "standard": { "inputPer1M": 8, "cachedInputPer1M": 0.2, "outputPer1M": 40 }
+      },
+      "notes": "Cached price is the cache-read (hit) rate."
+    },
+    {
+      "id": "claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "pricing": {
+        "standard": { "inputPer1M": 4, "cachedInputPer1M": 0.2, "outputPer1M": 20 }
+      },
+      "notes": "Cached price is the cache-read (hit) rate."
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "pricing": {
+        "standard": { "inputPer1M": 2, "cachedInputPer1M": 0.1, "outputPer1M": 10 }
+      },
+      "notes": "Cached price is the cache-read (hit) rate."
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "name": "Claude Haiku 4.5",
+      "pricing": {
+        "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.1, "outputPer1M": 5 }
+      },
+      "notes": "Cached price is the cache-read (hit) rate."
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+# LLM Price Calculator
+
+A static website to estimate and compare LLM API costs. Enter input tokens,
+output tokens and cached input (as a token count or a hit-rate percentage),
+and every model in the data set is priced instantly — including peak /
+off-peak rates where a vendor charges them.
+
+## Run it locally
+
+The site fetches its JSON data files, so it must be served over HTTP
+(opening `index.html` via `file://` will not work):
+
+```sh
+npm run serve          # npx serve . — http://localhost:3000
+# or any static server, e.g.:
+# python3 -m http.server 8000
+```
+
+## Deploy
+
+There is no build step: the repository root *is* the site.
+
+**GitHub Pages** — either:
+
+- push to the branch you want to serve and enable *Settings → Pages →
+  Source: Deploy from a branch*, or
+- use the included workflow (`.github/workflows/pages.yml`): enable
+  *Settings → Pages → Source: GitHub Actions* and push to `main`.
+
+**Cloudflare Pages** — *Workers & Pages → Create → Pages → Connect to Git*
+and use:
+
+| Setting              | Value                     |
+| -------------------- | ------------------------- |
+| Build command        | *(leave empty)*           |
+| Build output dir     | `.` (repository root)     |
+
+Direct upload also works: drag the repo contents into "Upload assets".
+
+## Project structure
+
+```
+index.html                  page markup + Tailwind v4 browser theme
+404.html                    not-found page (GitHub/Cloudflare Pages)
+assets/
+  css/style.css             palette tokens + native-control/component styles
+  favicon.svg
+  js/
+    app.js                  form state, rendering, comparison tray
+    calc.js                 pure pricing logic (peak/off-peak, cost, sorting)
+    data.js                 loads + validates the vendor JSON files
+    format.js               currency/number formatting, "200k"/"1.5M" parsing
+    theme.js                light/dark toggle (persisted, OS-aware)
+data/vendors/
+  index.json                list of vendor files to load
+  anthropic.json            one file per vendor …
+  openai.json · google.json · deepseek.json · xai.json · mistral.json
+  meta.json · moonshot.json · alibaba.json · zhipu.json · cohere.json
+.github/workflows/pages.yml GitHub Pages deployment
+```
+
+## Data format
+
+One JSON file per vendor in `data/vendors/`, listed in `index.json`.
+All prices are USD per 1M tokens. A model defines one `standard` rate set,
+or `peak`/`offPeak` rate sets, or both:
+
+```jsonc
+{
+  "vendor": {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
+    "asOf": "2026-12-22",
+    "peakSchedule": {                       // optional; enables "Auto" peak detection
+      "days": [1, 2, 3, 4, 5],              // UTC weekdays, JS convention (0 = Sun)
+      "rangesUtc": [{ "start": "01:00", "end": "04:00" }],
+      "note": "Shown in the pricing reference."
+    }
+  },
+  "models": [
+    {
+      "id": "deepseek-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "contextWindow": 1000000,             // optional
+      "pricing": {
+        "peak":    { "inputPer1M": 0.3,  "cachedInputPer1M": 0.006, "outputPer1M": 1.2 },
+        "offPeak": { "inputPer1M": 0.15, "cachedInputPer1M": 0.003, "outputPer1M": 0.6 }
+      },
+      "notes": "Optional caveats shown under the vendor table."
+    }
+  ]
+}
+```
+
+Rules the calculator follows:
+
+- `cachedInputPer1M` may be `null` when a vendor publishes no cached rate;
+  cached tokens are then billed at the standard input rate (shown as “—”).
+- Period resolution: `Auto` uses the vendor's `peakSchedule` (UTC) when
+  present, otherwise `standard`. An explicitly chosen period falls back to
+  whichever rate set the model actually defines.
+- Cached tokens are a subset of input tokens and are clamped to the
+  input total.
+
+### Adding or updating a vendor/model
+
+1. Add/edit the model's rate sets in `data/vendors/<vendor>.json` and set
+   `asOf` to the day you sampled the prices from `sourceUrl`.
+2. For a new vendor, create the file and add its filename to
+   `data/vendors/index.json`. No code changes needed.
+
+Prices in this repo were sampled 2026-12-22 from each vendor's official
+pricing page (linked in every file and in the site's pricing reference).
+Vendors change prices, tiers and cache rules frequently — always verify at
+the source before budgeting.
+
+## Features
+
+- **Inputs:** input/output tokens per request (accepts `200k`, `1.5M`, …),
+  request volume, and cached input as tokens or hit-rate %.
+- **Compare:** all models priced for the same usage in one sortable table
+  (search + vendor filter); tick rows to pin models into a side-by-side
+  comparison tray with cost breakdowns.
+- **Peak/off-peak:** Auto (current UTC time), Any (both peak and off-peak
+  rows where defined), Peak or Off-peak. Models without differentiated
+  pricing always use their standard rates.
+- **Light/dark mode:** toggle in the header, persisted in `localStorage`,
+  defaults to your OS preference. Usage inputs persist too.
+- Everything runs client-side; no data leaves the browser.

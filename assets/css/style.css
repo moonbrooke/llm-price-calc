@@ -1,0 +1,216 @@
+/*
+ * Base palette/type, adapted from the visual style of https://nulljsfx.tech/
+ * (warm near-black background, silver accent, thin borders, small muted
+ * labels). Layout and components in index.html are original to this tool;
+ * Tailwind utilities handle layout, this file only carries the tokens,
+ * native-control styling and small component patterns.
+ */
+
+:root {
+  --bg: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --text: #1b1a18;
+  --muted: #666666;
+  --border: #dddddd;
+  --accent: #555555;
+  --accent-ring: rgba(85, 85, 85, 0.15);
+  --card-bg: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #1b1a18;
+  --bg-secondary: #131211;
+  --text: #e0e0e0;
+  --muted: #999999;
+  --border: #333333;
+  --accent: #c4c4c4;
+  --accent-ring: rgba(196, 196, 196, 0.15);
+  --card-bg: #232220;
+  --shadow: rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #888888 var(--bg-secondary);
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #888888, #666666);
+  border-radius: 3px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Form controls */
+.field-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text);
+  padding: 9px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/*
+ * Overrides for .field-input variants. These must live here, after
+ * .field-input: Tailwind v4 utilities sit in @layer utilities, and
+ * unlayered author CSS outranks layered CSS, so a layered pl-10/w-auto
+ * utility loses to the unlayered .field-input padding/width above.
+ */
+.search-field {
+  padding-left: 40px;
+}
+.sort-select {
+  width: auto;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+  width: 100%;
+}
+
+/* Segmented controls + filter chips (buttons carrying data-value) */
+.seg {
+  display: flex;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  padding: 2px;
+}
+.seg button {
+  flex: 1;
+  white-space: nowrap;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+.seg button:hover {
+  color: var(--text);
+}
+.seg button[data-active="true"] {
+  background: var(--card-bg);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 4px var(--shadow);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips button {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.chips button:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.chips button[data-active="true"] {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+  background: var(--bg-secondary);
+}
+
+/* Small tags, echoing the reference site's outlined format tags. */
+.badge-outline {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  line-height: 1.4;
+}
+.badge-solid {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 1px 5px;
+  line-height: 1.4;
+}
+
+/* Collapsible vendor sections (summary bar + plus/minus affordance). */
+.vendor-details summary {
+  list-style: none;
+}
+.vendor-details summary::-webkit-details-marker {
+  display: none;
+}
+.vendor-details summary::after {
+  content: "+";
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.vendor-details[open] summary::after {
+  content: "−";
+}
+.vendor-details summary:hover {
+  color: var(--text);
+}
+.vendor-details summary > span:first-child {
+  flex: 1;
+  min-width: 0;
+}

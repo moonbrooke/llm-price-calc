@@ -1,0 +1,50 @@
+{
+  "vendor": {
+    "id": "openai",
+    "name": "OpenAI",
+    "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+    "asOf": "2026-12-22"
+  },
+  "models": [
+    {
+      "id": "gpt-6-3-astra",
+      "name": "GPT-6.3 Astra",
+      "pricing": {
+        "standard": { "inputPer1M": 8, "cachedInputPer1M": 0.4, "outputPer1M": 40 }
+      },
+      "notes": "Standard tier, short context (up to 272K input tokens). Long-context rates are higher — see source."
+    },
+    {
+      "id": "gpt-6-2-sol",
+      "name": "GPT-6.2 Sol",
+      "pricing": {
+        "standard": { "inputPer1M": 2, "cachedInputPer1M": 0.1, "outputPer1M": 10 }
+      },
+      "notes": "Standard tier, short context (up to 272K input tokens). Long-context rates are higher — see source."
+    },
+    {
+      "id": "gpt-6-1-terra",
+      "name": "GPT-6.1 Terra",
+      "pricing": {
+        "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.05, "outputPer1M": 5 }
+      },
+      "notes": "Standard tier, short context (up to 272K input tokens). Long-context rates are higher — see source."
+    },
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "pricing": {
+        "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.01, "outputPer1M": 0.5 }
+      },
+      "notes": "Standard tier, short context (up to 272K input tokens). Long-context rates are higher — see source."
+    },
+    {
+      "id": "gpt-5-4-mini",
+      "name": "GPT-5.4 Mini",
+      "pricing": {
+        "standard": { "inputPer1M": 0.75, "cachedInputPer1M": 0.075, "outputPer1M": 4.5 }
+      },
+      "notes": "Standard tier."
+    }
+  ]
+}

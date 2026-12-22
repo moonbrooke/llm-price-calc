@@ -1,0 +1,46 @@
+{
+  "vendor": {
+    "id": "moonshot",
+    "name": "Moonshot AI (Kimi)",
+    "sourceUrl": "https://platform.kimi.ai/docs/pricing/chat",
+    "asOf": "2026-12-22"
+  },
+  "models": [
+    {
+      "id": "kimi-k3-1-pro",
+      "name": "Kimi K3.1 Pro",
+      "contextWindow": 1048576,
+      "pricing": {
+        "standard": { "inputPer1M": 2, "cachedInputPer1M": 0.2, "outputPer1M": 10 }
+      },
+      "notes": "Cache writes billed separately (5m write = input price, 1h write = 2x) and not included here. Batch API is 60% of standard price."
+    },
+    {
+      "id": "kimi-k3",
+      "name": "Kimi K3",
+      "contextWindow": 1048576,
+      "pricing": {
+        "standard": { "inputPer1M": 3, "cachedInputPer1M": 0.3, "outputPer1M": 15 }
+      },
+      "notes": "Cache writes billed separately (5m write = input price, 1h write = 2x) and not included here. Batch API is 60% of standard price."
+    },
+    {
+      "id": "kimi-k3-2-flash",
+      "name": "Kimi K3.2 Flash",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.006, "outputPer1M": 1.2 }
+      },
+      "notes": "Cache writes billed separately (5m write = input price, 1h write = 2x) and not included here. Batch API is 60% of standard price."
+    },
+    {
+      "id": "kimi-k3-1-pro-highspeed",
+      "name": "Kimi K3.1 Pro Highspeed",
+      "contextWindow": 1048576,
+      "pricing": {
+        "standard": { "inputPer1M": 4, "cachedInputPer1M": 0.2, "outputPer1M": 20 }
+      },
+      "notes": "Faster variant at double the K3.1 Pro input/output rates; cache-hit price is the same as K3.1 Pro. Cache writes not included."
+    }
+  ]
+}

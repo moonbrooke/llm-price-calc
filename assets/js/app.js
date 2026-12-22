@@ -1,0 +1,569 @@
+/**
+ * App wiring: usage-form state, result rendering, comparison tray and the
+ * pricing reference. Pricing maths lives in calc.js; this file only deals
+ * with the DOM and keeping the form fields in sync.
+ */
+
+import { loadPricingData } from "./data.js";
+import {
+  buildResults,
+  getEffectiveUsage,
+  hasDifferentiatedPricing,
+  isPeakNow,
+  sortResults,
+} from "./calc.js";
+import {
+  formatContextWindow,
+  formatNumber,
+  formatPercent,
+  formatUSD,
+  formatUnitPrice,
+  parseCount,
+} from "./format.js";
+import { initTheme } from "./theme.js";
+
+// v3: defaults changed (requests = 1, period = "any", cache mode =
+// "rate"); pre-v3 saved usage preferences are intentionally not migrated.
+const STATE_KEY = "llm-price-calc-usage-v3";
+
+const DEFAULTS = {
+  inputTokens: 20000,
+  outputTokens: 2000,
+  requests: 1,
+  cacheMode: "rate", // "tokens" | "rate"
+  cachedTokens: 10000,
+  hitRate: 50, // percent, used in "rate" mode
+  period: "any", // "auto" | "any" | "peak" | "offPeak"
+  sort: "total-asc",
+};
+
+const state = {
+  ...DEFAULTS,
+  search: "",
+  vendorFilter: "all",
+  pinnedOnly: false,
+  pinned: new Set(), // keys: "vendorId/modelId"
+};
+
+let vendors = [];
+
+const $ = (selector) => document.querySelector(selector);
+const els = {};
+
+/** Escape JSON-sourced strings before injecting them as HTML. */
+function escapeHTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STATE_KEY) ?? "{}");
+    for (const key of Object.keys(DEFAULTS)) {
+      if (saved[key] !== undefined) state[key] = saved[key];
+    }
+    // Legacy saved value: the "Standard" period option was replaced by "Any".
+    if (state.period === "standard") state.period = "any";
+  } catch {
+    /* ignore corrupt/unavailable storage */
+  }
+}
+
+function saveState() {
+  const persisted = Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, state[k]]));
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(persisted));
+  } catch {
+    /* non-fatal */
+  }
+}
+
+/**
+ * Keep the cached-tokens and hit-rate fields describing the same usage.
+ * In "tokens" mode the token counts are the source of truth; in "rate"
+ * mode the percentage is.
+ */
+function syncCacheFields() {
+  const input = parseCount(els.inputTokens.value) || 0;
+  if (state.cacheMode === "tokens") {
+    state.cachedTokens = parseCount(els.cachedTokens.value) || 0;
+    state.hitRate = input > 0 ? (Math.min(state.cachedTokens, input) / input) * 100 : 0;
+    els.hitRateNumber.value = state.hitRate.toFixed(1).replace(/\.0$/, "");
+  } else {
+    state.hitRate = Math.min(100, Math.max(0, parseCount(els.hitRateNumber.value) || 0));
+    state.cachedTokens = (input * state.hitRate) / 100;
+    els.cachedTokens.value = Math.round(state.cachedTokens);
+  }
+  els.hitRateRange.value = state.hitRate;
+}
+
+function readUsage() {
+  state.inputTokens = parseCount(els.inputTokens.value) || 0;
+  state.outputTokens = parseCount(els.outputTokens.value) || 0;
+  state.requests = parseCount(els.requestsInput.value) || 0;
+  syncCacheFields();
+  return getEffectiveUsage({
+    inputTokens: state.inputTokens,
+    cachedTokens: state.cachedTokens,
+    outputTokens: state.outputTokens,
+    requests: state.requests,
+  });
+}
+
+function setSegmented(container, value) {
+  container.querySelectorAll("[data-value]").forEach((button) => {
+    button.dataset.active = String(button.dataset.value === value);
+    button.setAttribute("aria-pressed", String(button.dataset.value === value));
+  });
+}
+
+function periodHintText() {
+  const differentiated = vendors.filter(
+    (v) =>
+      v.vendor.peakSchedule ||
+      v.models.some((m) => hasDifferentiatedPricing(m)),
+  );
+  if (state.period === "auto") {
+    const parts = differentiated.map((v) => {
+      if (v.vendor.peakSchedule) {
+        return `${v.vendor.name} is at ${isPeakNow(v.vendor.peakSchedule) ? "peak" : "off-peak"} rates right now (auto, UTC)`;
+      }
+      return `${v.vendor.name} differentiates peak/off-peak`;
+    });
+    return parts.length
+      ? `${parts.join("; ")}. Other vendors use standard rates.`
+      : "Other vendors use standard rates.";
+  }
+  if (state.period === "any") {
+    return differentiated.length
+      ? `Showing both peak and off-peak variants for ${differentiated.map((v) => v.vendor.name).join(", ")} (those models appear twice); other models use standard rates.`
+      : "No vendor differentiates peak/off-peak; showing standard rates.";
+  }
+  const label = { peak: "Peak", offPeak: "Off-peak" }[state.period] ?? "Standard";
+  return `Showing ${label.toLowerCase()} rates where defined; models without ${label.toLowerCase()} pricing fall back to another published rate set.`;
+}
+
+function deltaText(result, cheapest) {
+  if (!cheapest || cheapest.cost.total <= 0) return "—";
+  if (result.key === cheapest.key) return "—";
+  const pct = (result.cost.total / cheapest.cost.total - 1) * 100;
+  return `+${pct.toFixed(1).replace(/\.0$/, "")}%`;
+}
+
+function barWidth(result, cheapest) {
+  if (!cheapest || cheapest.cost.total <= 0 || result.cost.total <= 0) return 0;
+  return Math.max(2, Math.min(100, (cheapest.cost.total / result.cost.total) * 100));
+}
+
+function renderTray(allResults) {
+  const pinned = allResults
+    .filter((r) => state.pinned.has(r.key))
+    .sort((a, b) => a.cost.total - b.cost.total);
+  const cheapest = pinned[0];
+
+  els.compareEmpty.style.display = pinned.length ? "none" : "";
+  els.compareClear.style.display = pinned.length ? "" : "none";
+
+  els.compareGrid.innerHTML = pinned
+    .map(
+      (r) => `
+      <article class="rounded-lg border border-line bg-card p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h4 class="truncate text-sm font-semibold">${escapeHTML(r.model.name)}</h4>
+            <p class="text-xs text-muted">${escapeHTML(r.vendor.name)}${
+              r.differentiated ? ` · ${escapeHTML(r.periodLabel.replace(" rates", ""))}` : ""
+            }</p>
+          </div>
+          <button type="button" class="text-muted hover:text-ink" data-unpin="${escapeHTML(r.key)}"
+            aria-label="Remove ${escapeHTML(r.model.name)} from comparison">✕</button>
+        </div>
+        <p class="mt-3 text-xl font-semibold tabular-nums">${formatUSD(r.cost.total)}</p>
+        <p class="text-xs text-muted">${formatUSD(r.cost.perRequest.total)} per request</p>
+        <dl class="mt-3 space-y-1 border-t border-line pt-3 text-xs">
+          <div class="flex justify-between"><dt class="text-muted">Input</dt><dd class="tabular-nums">${formatUSD(r.cost.input)}</dd></div>
+          <div class="flex justify-between"><dt class="text-muted">Cached input</dt><dd class="tabular-nums">${formatUSD(r.cost.cached)}</dd></div>
+          <div class="flex justify-between"><dt class="text-muted">Output</dt><dd class="tabular-nums">${formatUSD(r.cost.output)}</dd></div>
+        </dl>
+        ${
+          cheapest && r.key !== cheapest.key
+            ? `<p class="mt-2 text-xs text-muted">${deltaText(r, cheapest)} vs cheapest model</p>`
+            : ""
+        }
+      </article>`,
+    )
+    .join("");
+}
+
+function renderTable() {
+  const usage = readUsage();
+  const allResults = buildResults(vendors, usage, state.period);
+  const cheapest = allResults.reduce(
+    (best, r) => (!best || r.cost.total < best.cost.total ? r : best),
+    null,
+  );
+
+  // Cheapest summary (always over ALL models, ignores filters).
+  if (cheapest) {
+    els.cheapestModel.textContent = cheapest.model.name;
+    els.cheapestTotal.textContent = formatUSD(cheapest.cost.total);
+    els.cheapestPerRequest.textContent = `${formatUSD(cheapest.cost.perRequest.total)} per request · ${cheapest.vendor.name}${
+      cheapest.differentiated ? ` · ${cheapest.periodLabel.replace(" rates", "")}` : ""
+    }`;
+  }
+
+  const query = state.search.trim().toLowerCase();
+  const filtered = allResults.filter((r) => {
+    if (state.vendorFilter !== "all" && r.vendor.id !== state.vendorFilter) return false;
+    if (state.pinnedOnly && !state.pinned.has(r.key)) return false;
+    if (
+      query &&
+      !`${r.model.name} ${r.model.id} ${r.vendor.name}`.toLowerCase().includes(query)
+    ) {
+      return false;
+    }
+    return true;
+  });
+  const sorted = sortResults(filtered, state.sort);
+
+  els.resultCount.textContent =
+    `Showing ${sorted.length} of ${allResults.length} models · USD, per ${formatNumber(usage.requests)} request(s)`;
+
+  if (sorted.length === 0) {
+    els.resultsBody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters.</td></tr>`;
+  } else {
+    els.resultsBody.innerHTML = sorted
+      .map((r) => {
+        const isCheapest = cheapest && r.key === cheapest.key;
+        const showPerRequest = usage.requests !== 1;
+        return `
+        <tr class="border-t border-line align-top hover:bg-surface">
+          <td class="px-2 py-3 sm:px-4">
+            <input type="checkbox" data-pin="${escapeHTML(r.key)}" ${state.pinned.has(r.key) ? "checked" : ""}
+              class="mt-1 h-4 w-4" aria-label="Pin ${escapeHTML(r.model.name)} for comparison" />
+          </td>
+          <td class="px-2 py-3 sm:px-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-semibold break-words">${escapeHTML(r.model.name)}</span>
+              ${isCheapest ? `<span class="badge-solid">Cheapest</span>` : ""}
+              ${r.differentiated ? `<span class="badge-outline">${escapeHTML(r.periodLabel.replace(" rates", ""))}</span>` : ""}
+            </div>
+            <p class="mt-0.5 text-xs text-muted">${escapeHTML(r.vendor.name)}${
+              r.model.contextWindow ? ` · ${formatContextWindow(r.model.contextWindow)} context` : ""
+            }</p>
+          </td>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums">${formatUnitPrice(r.rates.inputPer1M)}</td>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums"
+              title="${r.rates.cachedInputPer1M == null ? "No published cached rate — billed at the input rate" : "Cached-input (cache hit) rate"}">
+            ${formatUnitPrice(r.rates.cachedInputPer1M)}
+          </td>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums">${formatUnitPrice(r.rates.outputPer1M)}</td>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right">
+            <span class="font-semibold tabular-nums">${formatUSD(r.cost.total)}</span>
+            ${showPerRequest ? `<span class="block text-xs text-muted tabular-nums">${formatUSD(r.cost.perRequest.total)} / request</span>` : ""}
+          </td>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4">
+            <div class="flex items-center justify-end gap-2">
+              <span class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full border border-line bg-surface">
+                <span class="block h-full bg-accent" style="width:${barWidth(r, cheapest)}%"></span>
+              </span>
+              <span class="shrink-0 text-right text-xs text-muted tabular-nums">${deltaText(r, cheapest)}</span>
+            </div>
+          </td>
+        </tr>`;
+      })
+      .join("");
+  }
+
+  // Derived cache readouts + validation warning.
+  const hitRate = usage.inputPerRequest > 0 ? usage.cachedPerRequest / usage.inputPerRequest : 0;
+  els.cacheDerived.textContent =
+    `${formatNumber(usage.cachedPerRequest)} cached of ${formatNumber(usage.inputPerRequest)} input tokens · ${formatPercent(hitRate)} hit rate`;
+  els.cacheWarning.style.display = usage.cachedExceedsInput ? "" : "none";
+
+  els.periodHint.textContent = periodHintText();
+  renderTray(allResults);
+  saveState();
+}
+
+function rateRows(vendorFile) {
+  const rows = [];
+  for (const model of vendorFile.models) {
+    const entries = hasDifferentiatedPricing(model)
+      ? [
+          model.pricing.peak && ["Peak", model.pricing.peak],
+          model.pricing.offPeak && ["Off-peak", model.pricing.offPeak],
+          model.pricing.standard && ["Standard", model.pricing.standard],
+        ].filter(Boolean)
+      : [["Standard", model.pricing.standard]].filter(([, rates]) => rates);
+
+    for (const [label, rates] of entries) {
+      rows.push(`
+        <tr class="border-t border-line">
+          <td class="px-2 py-2.5 font-medium break-words sm:px-4">${escapeHTML(model.name)}${
+            entries.length > 1 ? ` <span class="badge-outline">${escapeHTML(label)}</span>` : ""
+          }</td>
+          <td class="px-2 py-2.5 sm:px-4 text-right tabular-nums">${formatUnitPrice(rates.inputPer1M)}</td>
+          <td class="px-2 py-2.5 sm:px-4 text-right tabular-nums">${formatUnitPrice(rates.cachedInputPer1M)}</td>
+          <td class="px-2 py-2.5 sm:px-4 text-right tabular-nums">${formatUnitPrice(rates.outputPer1M)}</td>
+          <td class="hidden px-2 py-2.5 sm:px-4 text-right tabular-nums text-muted sm:table-cell">${formatContextWindow(model.contextWindow)}</td>
+        </tr>`);
+    }
+  }
+  return rows.join("");
+}
+
+function renderReference() {
+  els.pricingList.innerHTML = vendors
+    .map((vendorFile, index) => {
+      const v = vendorFile.vendor;
+      const notes = vendorFile.models
+        .filter((m) => m.notes)
+        .map((m) => `<li><strong class="text-ink">${escapeHTML(m.name)}:</strong> ${escapeHTML(m.notes)}</li>`)
+        .join("");
+      return `
+      <details class="vendor-details overflow-hidden rounded-md border border-line bg-card" ${index === 0 ? "open" : ""}>
+        <summary class="flex cursor-pointer items-center justify-between gap-4 bg-surface px-5 py-4">
+          <span class="font-semibold">${escapeHTML(v.name)}
+            <span class="ml-2 text-xs font-normal text-muted">${vendorFile.models.length} models · as of ${escapeHTML(v.asOf ?? "—")}</span>
+          </span>
+          <a class="shrink-0 text-xs text-muted underline-offset-4 hover:text-ink hover:underline"
+             href="${escapeHTML(v.sourceUrl)}" target="_blank" rel="noopener">Vendor pricing ↗</a>
+        </summary>
+        <div>
+          <table class="w-full table-fixed text-sm">
+            <colgroup>
+              <col style="width:40%" />
+              <col style="width:15%" />
+              <col style="width:15%" />
+              <col style="width:15%" />
+              <col style="width:15%" />
+            </colgroup>
+            <thead>
+              <tr class="text-left text-[11px] uppercase tracking-[0.12em] text-muted">
+                <th class="px-2 py-3 sm:px-4 font-semibold">Model</th>
+                <th class="px-2 py-3 sm:px-4 text-right font-semibold">Input / 1M</th>
+                <th class="px-2 py-3 sm:px-4 text-right font-semibold">Cached / 1M</th>
+                <th class="px-2 py-3 sm:px-4 text-right font-semibold">Output / 1M</th>
+                <th class="hidden px-2 py-3 sm:px-4 text-right font-semibold sm:table-cell">Context</th>
+              </tr>
+            </thead>
+            <tbody>${rateRows(vendorFile)}</tbody>
+          </table>
+        </div>
+        ${
+          notes || v.peakSchedule?.note
+            ? `<div class="border-t border-line px-5 py-4 text-xs leading-relaxed text-muted">
+                 ${
+                   v.peakSchedule?.note
+                     ? `<p class="mb-2"><strong class="text-ink">Peak/off-peak:</strong> ${escapeHTML(v.peakSchedule.note)}</p>`
+                     : ""
+                 }
+                 ${notes ? `<ul class="list-disc space-y-1 pl-4">${notes}</ul>` : ""}
+               </div>`
+            : ""
+        }
+      </details>`;
+    })
+    .join("");
+}
+
+function renderStats() {
+  const modelCount = vendors.reduce((sum, v) => sum + v.models.length, 0);
+  const latestAsOf = vendors.map((v) => v.vendor.asOf).filter(Boolean).sort().at(-1);
+  els.statModels.textContent = modelCount;
+  els.statVendors.textContent = vendors.length;
+  els.statAsof.textContent = latestAsOf ?? "—";
+}
+
+function renderVendorChips() {
+  const chips = [{ id: "all", name: "All vendors" }, ...vendors.map((v) => v.vendor)];
+  els.vendorFilter.innerHTML = chips
+    .map(
+      (v) =>
+        `<button type="button" data-value="${escapeHTML(v.id)}" data-active="${v.id === state.vendorFilter}">${escapeHTML(v.name)}</button>`,
+    )
+    .join("");
+}
+
+function setCacheMode(mode) {
+  state.cacheMode = mode;
+  syncCacheFields();
+  setSegmented(els.cacheMode, mode);
+  els.cachedField.style.display = mode === "tokens" ? "" : "none";
+  els.hitRateField.style.display = mode === "rate" ? "" : "none";
+}
+
+function applyStateToForm() {
+  els.inputTokens.value = state.inputTokens;
+  els.outputTokens.value = state.outputTokens;
+  els.requestsInput.value = state.requests;
+  els.cachedTokens.value = state.cachedTokens;
+  els.hitRateNumber.value = state.hitRate;
+  els.sortBy.value = state.sort;
+  setSegmented(els.periodMode, state.period);
+  setCacheMode(state.cacheMode);
+}
+
+function bindEvents() {
+  // Token fields live in a <form>; Enter should recalculate, not reload.
+  document.getElementById("usage-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderTable();
+  });
+
+  // Vendor links sit inside <summary>: follow the link without toggling.
+  els.pricingList.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    event.preventDefault();
+    window.open(link.href, "_blank", "noopener");
+  });
+
+  for (const el of [els.inputTokens, els.outputTokens, els.requestsInput, els.cachedTokens]) {
+    el.addEventListener("input", () => {
+      syncCacheFields();
+      renderTable();
+    });
+  }
+
+  els.hitRateNumber.addEventListener("input", () => {
+    els.hitRateRange.value = parseCount(els.hitRateNumber.value) || 0;
+    renderTable();
+  });
+  els.hitRateRange.addEventListener("input", () => {
+    els.hitRateNumber.value = els.hitRateRange.value;
+    renderTable();
+  });
+
+  els.cacheMode.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-value]");
+    if (!button) return;
+    setCacheMode(button.dataset.value);
+    renderTable();
+  });
+
+  els.periodMode.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-value]");
+    if (!button) return;
+    state.period = button.dataset.value;
+    setSegmented(els.periodMode, state.period);
+    renderTable();
+  });
+
+  els.searchInput.addEventListener("input", () => {
+    state.search = els.searchInput.value;
+    renderTable();
+  });
+
+  els.vendorFilter.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-value]");
+    if (!button) return;
+    state.vendorFilter = button.dataset.value;
+    setSegmented(els.vendorFilter, state.vendorFilter);
+    renderTable();
+  });
+
+  els.sortBy.addEventListener("change", () => {
+    state.sort = els.sortBy.value;
+    renderTable();
+  });
+
+  els.pinnedOnly.addEventListener("change", () => {
+    state.pinnedOnly = els.pinnedOnly.checked;
+    renderTable();
+  });
+
+  els.resultsBody.addEventListener("change", (event) => {
+    const checkbox = event.target.closest("[data-pin]");
+    if (!checkbox) return;
+    if (checkbox.checked) state.pinned.add(checkbox.dataset.pin);
+    else state.pinned.delete(checkbox.dataset.pin);
+    renderTable();
+  });
+
+  els.compareGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-unpin]");
+    if (!button) return;
+    state.pinned.delete(button.dataset.unpin);
+    renderTable();
+  });
+
+  els.compareClear.addEventListener("click", () => {
+    state.pinned.clear();
+    renderTable();
+  });
+
+  els.resetUsage.addEventListener("click", () => {
+    Object.assign(state, DEFAULTS);
+    applyStateToForm();
+    renderTable();
+  });
+}
+
+async function init() {
+  const elementIds = {
+    inputTokens: "input-tokens",
+    outputTokens: "output-tokens",
+    requestsInput: "requests-input",
+    cachedTokens: "cached-tokens",
+    hitRateNumber: "hit-rate-number",
+    hitRateRange: "hit-rate-range",
+    cachedField: "cached-field",
+    hitRateField: "hit-rate-field",
+    cacheDerived: "cache-derived",
+    cacheWarning: "cache-warning",
+    cacheMode: "cache-mode",
+    periodMode: "period-mode",
+    periodHint: "period-hint",
+    resetUsage: "reset-usage",
+    cheapestModel: "cheapest-model",
+    cheapestTotal: "cheapest-total",
+    cheapestPerRequest: "cheapest-per-request",
+    searchInput: "search-input",
+    vendorFilter: "vendor-filter",
+    sortBy: "sort-by",
+    pinnedOnly: "pinned-only",
+    resultCount: "result-count",
+    resultsBody: "results-body",
+    compareGrid: "compare-grid",
+    compareEmpty: "compare-empty",
+    compareClear: "compare-clear",
+    pricingList: "pricing-list",
+    statModels: "stat-models",
+    statVendors: "stat-vendors",
+    statAsof: "stat-asof",
+    errorBox: "error-box",
+  };
+  for (const [key, id] of Object.entries(elementIds)) {
+    els[key] = document.getElementById(id);
+  }
+
+  initTheme();
+  loadState();
+  applyStateToForm();
+  bindEvents();
+
+  try {
+    vendors = await loadPricingData();
+  } catch (error) {
+    console.error(error);
+    els.errorBox.style.display = "";
+    els.resultsBody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">Pricing data could not be loaded. Serve the site over HTTP (not file://) — see the README — then reload.</td></tr>`;
+    return;
+  }
+
+  renderVendorChips();
+  renderStats();
+  renderReference();
+  renderTable();
+
+  // "Auto" peak/off-peak follows the clock; refresh periodically.
+  setInterval(() => {
+    if (state.period === "auto") renderTable();
+  }, 60_000);
+}
+
+init();
