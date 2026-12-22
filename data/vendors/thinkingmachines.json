@@ -2,18 +2,37 @@
   "vendor": {
     "id": "thinking-machines",
     "name": "Thinking Machines Lab",
-    "sourceUrl": "https://openrouter.ai/thinkingmachines/inkling",
+    "sourceUrl": "https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/",
     "asOf": "2026-12-23"
   },
   "models": [
     {
       "id": "inkling",
       "name": "Inkling",
+      "older": true,
       "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 1.2, "cachedInputPer1M": 0.27, "outputPer1M": 5 }
       },
       "notes": "First-generation open-weight multimodal MoE (975B total / 41B active). Thinking Machines publishes no direct inference-API price - first-generation Inkling on Tinker was retired 2026-12-14 - so these are the OpenRouter standard-variant rates (Modal provider, no aggregator markup). The :free variant is separate."
+    },
+    {
+      "id": "inkling-2-small",
+      "name": "Inkling 2 Small",
+      "contextWindow": 1048576,
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.03, "outputPer1M": 1 }
+      },
+      "notes": "Second-generation open-weight multimodal MoE (594B total / 17B active). Official Tinker Serving (beta) list price per 1M tokens: prefill $0.30, cached prefill $0.03, sample $1.00 - the same standard rates as most OpenRouter providers (e.g. Modal). Tinker Serving itself is listed at 256K context; sampling supports up to 1M tokens."
+    },
+    {
+      "id": "inkling-2-mini",
+      "name": "Inkling 2 Mini",
+      "contextWindow": 1048576,
+      "pricing": {
+        "standard": { "inputPer1M": 0.15, "cachedInputPer1M": 0.015, "outputPer1M": 0.5 }
+      },
+      "notes": "Second-generation open-weight multimodal MoE (26B total / 5.4B active per token). Official Tinker Serving (beta) list price per 1M tokens: prefill $0.15, cached prefill $0.015, sample $0.50. Some OpenRouter providers charge less (from $0.0375 input / $0.15 output on flex tiers). Tinker Serving itself is listed at 256K context; sampling supports up to 1M tokens. A free Tinker tier exists at 64K context."
     }
   ]
 }
