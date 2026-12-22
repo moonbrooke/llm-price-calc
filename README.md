@@ -20,12 +20,10 @@ npm run serve          # npx serve . — http://localhost:3000
 
 There is no build step: the repository root *is* the site.
 
-**GitHub Pages** — either:
+**GitHub Pages**:
 
 - push to the branch you want to serve and enable *Settings → Pages →
   Source: Deploy from a branch*, or
-- use the included workflow (`.github/workflows/pages.yml`): enable
-  *Settings → Pages → Source: GitHub Actions* and push to `main`.
 
 **Cloudflare Pages** — *Workers & Pages → Create → Pages → Connect to Git*
 and use:
@@ -56,7 +54,6 @@ data/vendors/
   anthropic.json            one file per vendor …
   openai.json · google.json · deepseek.json · xai.json · mistral.json
   meta.json · moonshot.json · alibaba.json · zhipu.json · cohere.json
-.github/workflows/pages.yml GitHub Pages deployment
 ```
 
 ## Data format
