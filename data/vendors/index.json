@@ -10,6 +10,7 @@
     "moonshot.json",
     "alibaba.json",
     "zhipu.json",
-    "cohere.json"
+    "cohere.json",
+    "microsoft.json"
   ]
 }

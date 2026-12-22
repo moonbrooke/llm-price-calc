@@ -1,0 +1,37 @@
+{
+  "vendor": {
+    "id": "microsoft",
+    "name": "Microsoft",
+    "sourceUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
+    "asOf": "2026-12-22"
+  },
+  "models": [
+    {
+      "id": "mai-code-2",
+      "name": "MAI Code 2",
+      "contextWindow": 1050000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.5, "cachedInputPer1M": 0.025, "outputPer1M": 2.5 }
+      },
+      "notes": "Promotional pricing until 2027-05-17; scheduled to increase to $1.00 / $0.05 cached / $5.00 from 2027-05-17 — see source. Available in GitHub Copilot."
+    },
+    {
+      "id": "mai-code-1-1-flash",
+      "name": "MAI-Code-1.1-Flash",
+      "contextWindow": 256000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.2, "cachedInputPer1M": 0.02, "outputPer1M": 1.2 }
+      },
+      "notes": "Retired from GitHub Copilot on 2026-12-18 in favour of MAI Code 2 Flash; still listed in Microsoft Foundry (preview) at these list rates."
+    },
+    {
+      "id": "mai-code-2-flash",
+      "name": "MAI Code 2 Flash",
+      "contextWindow": 1050000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.05, "cachedInputPer1M": 0.005, "outputPer1M": 0.25 }
+      },
+      "notes": "Promotional pricing until 2027-05-17; scheduled to increase to $0.10 / $0.01 cached / $0.50 from 2027-05-17 — see source. Also in limited-access preview in Microsoft Foundry at the same rates."
+    }
+  ]
+}
