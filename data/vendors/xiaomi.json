@@ -1,0 +1,37 @@
+{
+  "vendor": {
+    "id": "xiaomi",
+    "name": "Xiaomi MiMo",
+    "sourceUrl": "https://platform.xiaomimimo.com/docs/en-US/pricing",
+    "asOf": "2026-12-23"
+  },
+  "models": [
+    {
+      "id": "mimo-v2-6-pro",
+      "name": "MiMo-V2.6-Pro",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.435, "cachedInputPer1M": 0.0036, "outputPer1M": 0.87 }
+      },
+      "notes": "Real-time API, overseas (USD) pricing. Batch API is half price ($0.2175 / $0.0018 cached / $0.435). Replaces mimo-v2.5-pro, retired 2026-10-21."
+    },
+    {
+      "id": "mimo-v2-6-flash",
+      "name": "MiMo-V2.6-Flash",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.14, "cachedInputPer1M": 0.0028, "outputPer1M": 0.28 }
+      },
+      "notes": "Real-time API, overseas (USD) pricing. Batch API is half price ($0.07 / $0.0014 cached / $0.14). Replaces mimo-v2.5, retired 2026-10-21."
+    },
+    {
+      "id": "mimo-v2-6-pro-ultraspeed",
+      "name": "MiMo-V2.6-Pro Ultraspeed",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 4.35, "cachedInputPer1M": 0.036, "outputPer1M": 8.7 }
+      },
+      "notes": "Ultraspeed variant at 10x the MiMo-V2.6-Pro rates. No Batch API price is published for this model."
+    }
+  ]
+}

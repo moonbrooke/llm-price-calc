@@ -147,6 +147,7 @@ function periodHintText() {
 
 function deltaText(result, cheapest) {
   if (!cheapest || cheapest.cost.total <= 0) return "—";
+  if (result.cost.total <= 0) return "Free trial";
   if (result.key === cheapest.key) return "—";
   const pct = (result.cost.total / cheapest.cost.total - 1) * 100;
   return `+${pct.toFixed(1).replace(/\.0$/, "")}%`;
@@ -200,7 +201,11 @@ function renderTray(allResults) {
 function renderTable() {
   const usage = readUsage();
   const allResults = buildResults(vendors, usage, state.period);
-  const cheapest = allResults.reduce(
+  // $0 rows are free-trial endpoints (e.g. NVIDIA NIM), not production
+  // prices, so the "cheapest" headline is picked among paid models when
+  // any exist; free rows are still listed and labelled via deltaText.
+  const paidResults = allResults.filter((r) => r.cost.total > 0);
+  const cheapest = (paidResults.length ? paidResults : allResults).reduce(
     (best, r) => (!best || r.cost.total < best.cost.total ? r : best),
     null,
   );

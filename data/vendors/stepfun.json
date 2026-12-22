@@ -1,0 +1,46 @@
+{
+  "vendor": {
+    "id": "stepfun",
+    "name": "StepFun",
+    "sourceUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details",
+    "asOf": "2026-12-23"
+  },
+  "models": [
+    {
+      "id": "step-5",
+      "name": "Step 5",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.1, "outputPer1M": 2.7 }
+      },
+      "notes": "Global (.ai) platform USD pricing. step-5-preview is priced identically. The cache-miss (input) price includes the cache write."
+    },
+    {
+      "id": "step-3-7-flash",
+      "name": "Step 3.7 Flash",
+      "contextWindow": 256000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.2, "cachedInputPer1M": 0.04, "outputPer1M": 1.15 }
+      },
+      "notes": "Global (.ai) platform USD pricing. Multimodal successor to step-3, which was retired on 2026-07-08."
+    },
+    {
+      "id": "step-3-5-flash",
+      "name": "Step 3.5 Flash",
+      "contextWindow": 256000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.02, "outputPer1M": 0.3 }
+      },
+      "notes": "Global (.ai) platform USD pricing. The step-3.5-flash-2603 agent-optimized variant is priced identically; domestic (.com) CNY pricing is separate."
+    },
+    {
+      "id": "step-1o-turbo-vision",
+      "name": "Step-1o Turbo Vision",
+      "contextWindow": 32000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.36, "cachedInputPer1M": 0.07, "outputPer1M": 1.15 }
+      },
+      "notes": "Vision model; images are billed as tokens (default 169 tokens per image)."
+    }
+  ]
+}

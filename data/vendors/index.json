@@ -12,6 +12,12 @@
     "zhipu.json",
     "cohere.json",
     "microsoft.json",
-    "amazon.json"
+    "amazon.json",
+    "tencent.json",
+    "thinkingmachines.json",
+    "xiaomi.json",
+    "minimax.json",
+    "stepfun.json",
+    "nvidia.json"
   ]
 }

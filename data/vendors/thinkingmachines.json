@@ -1,0 +1,19 @@
+{
+  "vendor": {
+    "id": "thinking-machines",
+    "name": "Thinking Machines Lab",
+    "sourceUrl": "https://openrouter.ai/thinkingmachines/inkling",
+    "asOf": "2026-12-23"
+  },
+  "models": [
+    {
+      "id": "inkling",
+      "name": "Inkling",
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 1.2, "cachedInputPer1M": 0.27, "outputPer1M": 5 }
+      },
+      "notes": "First-generation open-weight multimodal MoE (975B total / 41B active). Thinking Machines publishes no direct inference-API price - first-generation Inkling on Tinker was retired 2026-12-14 - so these are the OpenRouter standard-variant rates (Modal provider, no aggregator markup). The :free variant is separate."
+    }
+  ]
+}

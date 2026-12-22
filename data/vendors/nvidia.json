@@ -1,0 +1,28 @@
+{
+  "vendor": {
+    "id": "nvidia",
+    "name": "NVIDIA",
+    "sourceUrl": "https://docs.api.nvidia.com/nim/docs/faq",
+    "asOf": "2026-12-23"
+  },
+  "models": [
+    {
+      "id": "nemotron-3-ultra-550b-a55b",
+      "name": "Nemotron 3 Ultra 550B A55B",
+      "contextWindow": 1048576,
+      "pricing": {
+        "standard": { "inputPer1M": 0, "cachedInputPer1M": null, "outputPer1M": 0 }
+      },
+      "notes": "NVIDIA publishes no per-token price: the hosted NIM trial endpoint on build.nvidia.com is free and rate-limited for prototyping, so $0 here is the trial endpoint only - not a production rate. Production is self-hosted under an NVIDIA AI Enterprise license ($4,500 per GPU per year), i.e. priced per GPU, not per token. Third-party hosted prices for these open weights are not NVIDIA list prices."
+    },
+    {
+      "id": "nemotron-3-super-120b-a12b",
+      "name": "Nemotron 3 Super 120B A12B",
+      "contextWindow": 1048576,
+      "pricing": {
+        "standard": { "inputPer1M": 0, "cachedInputPer1M": null, "outputPer1M": 0 }
+      },
+      "notes": "NVIDIA publishes no per-token price: the hosted NIM trial endpoint on build.nvidia.com is free and rate-limited for prototyping, so $0 here is the trial endpoint only - not a production rate. Production is self-hosted under an NVIDIA AI Enterprise license ($4,500 per GPU per year), i.e. priced per GPU, not per token. Third-party hosted prices for these open weights are not NVIDIA list prices."
+    }
+  ]
+}
