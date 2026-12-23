@@ -130,8 +130,8 @@ the source before budgeting.
 
 ## Features
 
-- **Inputs:** input/output tokens per request (accepts `200k`, `1.5M`, …),
-  request volume, and cached input as tokens or hit-rate %.
+- **Inputs:** input/output tokens per request (accepts `200k`, `1.5M`, …)
+  and cached input as tokens or hit-rate %. All costs are per request.
 - **Compare:** all models priced for the same usage in one sortable table
   (click a column header to sort; search + multi-select vendor filter);
   tick rows to pin models into a side-by-side comparison tray with cost

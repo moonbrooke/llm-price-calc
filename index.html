@@ -138,16 +138,6 @@
                             autocomplete="off" placeholder="e.g. 2000, 2k" />
                     </div>
 
-                    <div>
-                        <label for="requests-input"
-                            class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                            Requests <span class="font-normal normal-case">(volume for the total)</span>
-                        </label>
-                        <input id="requests-input" class="field-input tabular-nums" type="text" inputmode="numeric"
-                            autocomplete="off" placeholder="e.g. 1000" />
-                        <p class="mt-1.5 text-xs text-muted">Insert 1 if request volume is unknown.</p>
-                    </div>
-
                     <fieldset>
                         <legend class="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">Cached input
                         </legend>
@@ -282,7 +272,7 @@
                                     <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="input">Input / 1M <span class="sort-ind"></span></button></th>
                                     <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="cached">Cached / 1M <span class="sort-ind"></span></button></th>
                                     <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="output">Output / 1M <span class="sort-ind"></span></button></th>
-                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="ascending"><button type="button" class="sort-btn" data-sort-base="total">Total cost <span class="sort-ind">↑</span></button></th>
+                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="ascending"><button type="button" class="sort-btn" data-sort-base="total">Cost / request <span class="sort-ind">↑</span></button></th>
                                     <th class="px-2 py-3 text-right font-semibold sm:px-4">vs cheapest</th>
                                 </tr>
                             </thead>
@@ -315,7 +305,7 @@
                     <h3 class="text-sm font-semibold">The formula</h3>
                     <p class="mt-2 text-sm leading-relaxed text-muted">
                         <code class="rounded bg-surface px-1.5 py-0.5 text-xs text-ink">cost = ((input − cached) ×
-                            inputRate + cached × cachedRate + output × outputRate) / 1M × requests</code>
+                            inputRate + cached × cachedRate + output × outputRate) / 1M</code>
                     </p>
                     <p class="mt-2 text-sm leading-relaxed text-muted">
                         Cached tokens are a subset of your input tokens, so they are billed at the cached

@@ -25,14 +25,13 @@ import {
 } from "./format.js";
 import { initTheme } from "./theme.js";
 
-// v3: defaults changed (requests = 1, period = "any", cache mode =
-// "rate"); pre-v3 saved usage preferences are intentionally not migrated.
+// v3: defaults changed (period = "any", cache mode = "rate");
+// pre-v3 saved usage preferences are intentionally not migrated.
 const STATE_KEY = "llm-price-calc-usage-v3";
 
 const DEFAULTS = {
   inputTokens: 20000,
   outputTokens: 2000,
-  requests: 1,
   cacheMode: "rate", // "tokens" | "rate"
   cachedTokens: 10000,
   hitRate: 50, // percent, used in "rate" mode
@@ -114,7 +113,6 @@ function syncURLState() {
     };
     setNum("input", state.inputTokens, DEFAULTS.inputTokens);
     setNum("output", state.outputTokens, DEFAULTS.outputTokens);
-    setNum("requests", state.requests, DEFAULTS.requests);
     if (state.cacheMode !== DEFAULTS.cacheMode) p.set("cacheMode", state.cacheMode);
     if (state.cacheMode === "tokens") setNum("cached", state.cachedTokens, DEFAULTS.cachedTokens);
     else setNum("hitRate", Math.round(state.hitRate * 10) / 10, DEFAULTS.hitRate);
@@ -148,7 +146,6 @@ function applyURLState() {
   };
   num("input", "inputTokens");
   num("output", "outputTokens");
-  num("requests", "requests");
   num("cached", "cachedTokens");
   if (params.has("hitRate")) {
     const v = parseCount(params.get("hitRate"));
@@ -195,13 +192,11 @@ function syncCacheFields() {
 function readUsage() {
   state.inputTokens = parseCount(els.inputTokens.value) || 0;
   state.outputTokens = parseCount(els.outputTokens.value) || 0;
-  state.requests = parseCount(els.requestsInput.value) || 0;
   syncCacheFields();
   return getEffectiveUsage({
     inputTokens: state.inputTokens,
     cachedTokens: state.cachedTokens,
     outputTokens: state.outputTokens,
-    requests: state.requests,
   });
 }
 
@@ -276,7 +271,7 @@ function renderTray(allResults) {
             aria-label="Remove ${escapeHTML(r.model.name)} from comparison">✕</button>
         </div>
         <p class="mt-3 text-xl font-semibold tabular-nums">${formatUSD(r.cost.total)}</p>
-        <p class="text-xs text-muted">${formatUSD(r.cost.perRequest.total)} per request</p>
+        <p class="text-xs text-muted">per request</p>
         <dl class="mt-3 space-y-1 border-t border-line pt-3 text-xs">
           <div class="flex justify-between"><dt class="text-muted">Input</dt><dd class="tabular-nums">${formatUSD(r.cost.input)}</dd></div>
           <div class="flex justify-between"><dt class="text-muted">Cached input</dt><dd class="tabular-nums">${formatUSD(r.cost.cached)}</dd></div>
@@ -316,7 +311,7 @@ function renderTable() {
   if (cheapest) {
     els.cheapestModel.textContent = cheapest.model.name;
     els.cheapestTotal.textContent = formatUSD(cheapest.cost.total);
-    els.cheapestPerRequest.textContent = `${formatUSD(cheapest.cost.perRequest.total)} per request · ${cheapest.vendor.name}${
+    els.cheapestPerRequest.textContent = `per request · ${cheapest.vendor.name}${
       cheapest.differentiated ? ` · ${cheapest.periodLabel.replace(" rates", "")}` : ""
     }`;
   }
@@ -344,8 +339,8 @@ function renderTable() {
   const distinctModels = new Set(allResults.map((r) => `${r.vendor.id}/${r.model.id}`)).size;
   els.resultCount.textContent =
     allResults.length !== distinctModels
-      ? `Showing ${sorted.length} of ${allResults.length} rows · ${distinctModels} models · USD, per ${formatNumber(usage.requests)} request(s)`
-      : `Showing ${sorted.length} of ${allResults.length} models · USD, per ${formatNumber(usage.requests)} request(s)`;
+      ? `Showing ${sorted.length} of ${allResults.length} rows · ${distinctModels} models · USD, per request`
+      : `Showing ${sorted.length} of ${allResults.length} models · USD, per request`;
 
   if (sorted.length === 0) {
     els.resultsBody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters.</td></tr>`;
@@ -353,7 +348,6 @@ function renderTable() {
     els.resultsBody.innerHTML = sorted
       .map((r) => {
         const isCheapest = cheapest && r.key === cheapest.key;
-        const showPerRequest = usage.requests !== 1;
         return `
         <tr class="border-t border-line align-top hover:bg-surface">
           <td class="px-2 py-3 sm:px-4">
@@ -379,7 +373,6 @@ function renderTable() {
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums">${formatUnitPrice(r.rates.outputPer1M)}</td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right">
             <span class="font-semibold tabular-nums">${formatUSD(r.cost.total)}</span>
-            ${showPerRequest ? `<span class="block text-xs text-muted tabular-nums">${formatUSD(r.cost.perRequest.total)} / request</span>` : ""}
           </td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4">
             <div class="flex items-center justify-end gap-2">
@@ -524,7 +517,6 @@ function setCacheMode(mode) {
 function applyStateToForm() {
   els.inputTokens.value = state.inputTokens;
   els.outputTokens.value = state.outputTokens;
-  els.requestsInput.value = state.requests;
   els.cachedTokens.value = state.cachedTokens;
   els.hitRateNumber.value = state.hitRate;
   els.searchInput.value = state.search;
@@ -549,7 +541,7 @@ function bindEvents() {
     window.open(link.href, "_blank", "noopener");
   });
 
-  for (const el of [els.inputTokens, els.outputTokens, els.requestsInput, els.cachedTokens]) {
+  for (const el of [els.inputTokens, els.outputTokens, els.cachedTokens]) {
     el.addEventListener("input", () => {
       syncCacheFields();
       renderTable();
@@ -677,7 +669,6 @@ async function init() {
   const elementIds = {
     inputTokens: "input-tokens",
     outputTokens: "output-tokens",
-    requestsInput: "requests-input",
     cachedTokens: "cached-tokens",
     hitRateNumber: "hit-rate-number",
     hitRateRange: "hit-rate-range",

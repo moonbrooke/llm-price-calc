@@ -76,7 +76,7 @@ export function resolvePricing(model, vendor, period = "auto", now = new Date())
  * Normalise raw user input into billable token counts.
  * Cached tokens are a subset of input tokens; clamp into [0, input].
  */
-export function getEffectiveUsage({ inputTokens = 0, cachedTokens = 0, outputTokens = 0, requests = 1 } = {}) {
+export function getEffectiveUsage({ inputTokens = 0, cachedTokens = 0, outputTokens = 0 } = {}) {
   const input = Math.max(0, Number(inputTokens) || 0);
   const cached = Math.min(input, Math.max(0, Number(cachedTokens) || 0));
   return {
@@ -84,13 +84,12 @@ export function getEffectiveUsage({ inputTokens = 0, cachedTokens = 0, outputTok
     cachedPerRequest: cached,
     uncachedPerRequest: input - cached,
     outputPerRequest: Math.max(0, Number(outputTokens) || 0),
-    requests: Math.max(0, Number(requests) || 0),
     cachedExceedsInput: (Number(cachedTokens) || 0) > input,
   };
 }
 
 /**
- * Cost for one rate set given effective usage.
+ * Cost per request for one rate set given effective usage.
  * A null cachedInputPer1M means no published cache discount:
  * cached tokens are then billed at the standard input rate.
  */
@@ -99,21 +98,10 @@ export function calculateCost(rates, usage) {
   const cachedPrice = rates?.cachedInputPer1M ?? inputPrice;
   const outputPrice = rates?.outputPer1M ?? 0;
 
-  const perRequest = {
-    input: (usage.uncachedPerRequest * inputPrice) / 1e6,
-    cached: (usage.cachedPerRequest * cachedPrice) / 1e6,
-    output: (usage.outputPerRequest * outputPrice) / 1e6,
-  };
-  perRequest.total = perRequest.input + perRequest.cached + perRequest.output;
-
-  const n = usage.requests;
-  return {
-    perRequest,
-    input: perRequest.input * n,
-    cached: perRequest.cached * n,
-    output: perRequest.output * n,
-    total: perRequest.total * n,
-  };
+  const input = (usage.uncachedPerRequest * inputPrice) / 1e6;
+  const cached = (usage.cachedPerRequest * cachedPrice) / 1e6;
+  const output = (usage.outputPerRequest * outputPrice) / 1e6;
+  return { input, cached, output, total: input + cached + output };
 }
 
 /**
@@ -179,13 +167,13 @@ function csvCell(value) {
 
 /** Results as CSV text (header + one row per result), for export/copy. */
 export function resultsToCSV(results) {
-  const header = ["Model", "Vendor", "Period", "Context window", "Input per 1M (USD)", "Cached per 1M (USD)", "Output per 1M (USD)", "Total cost (USD)", "Cost per request (USD)"];
+  const header = ["Model", "Vendor", "Period", "Context window", "Input per 1M (USD)", "Cached per 1M (USD)", "Output per 1M (USD)", "Cost per request (USD)"];
   const lines = [header.map(csvCell).join(",")];
   for (const r of results) {
     lines.push([
       r.model.name, r.vendor.name, r.differentiated ? r.periodLabel.replace(" rates", "") : "Standard",
       r.model.contextWindow ?? "", r.rates.inputPer1M, r.rates.cachedInputPer1M ?? "", r.rates.outputPer1M,
-      r.cost.total.toFixed(6), r.cost.perRequest.total.toFixed(6),
+      r.cost.total.toFixed(6),
     ].map(csvCell).join(","));
   }
   return lines.join("\n");
@@ -197,12 +185,12 @@ export function comparisonToText(pinned, usage) {
   const money = (n) => `$${Number(n).toFixed(6).replace(/\.?0+$/, "") || "0"}`;
   const lines = [
     "LLM cost comparison",
-    `Usage: ${usage.requests} request(s), ${usage.inputPerRequest} input tokens (${usage.cachedPerRequest} cached), ${usage.outputPerRequest} output tokens per request`,
+    `Usage per request: ${usage.inputPerRequest} input tokens (${usage.cachedPerRequest} cached), ${usage.outputPerRequest} output tokens`,
     "",
   ];
   for (const r of pinned) {
     lines.push(
-      `${r.model.name} (${r.vendor.name}${r.differentiated ? `, ${r.periodLabel.replace(" rates", "")}` : ""}): ${money(r.cost.total)} total, ${money(r.cost.perRequest.total)}/request ` +
+      `${r.model.name} (${r.vendor.name}${r.differentiated ? `, ${r.periodLabel.replace(" rates", "")}` : ""}): ${money(r.cost.total)} per request ` +
       `(input ${money(r.cost.input)}, cached ${money(r.cost.cached)}, output ${money(r.cost.output)})`,
     );
   }

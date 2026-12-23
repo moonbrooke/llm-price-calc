@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText, sortResults } from "../assets/js/calc.js";
+import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText, sortResults, calculateCost } from "../assets/js/calc.js";
 
 const wrapSchedule = { days: [1], rangesUtc: [{ start: "22:00", end: "02:00" }] }; // Mon only
 
@@ -23,9 +23,17 @@ test("non-wrapping range respects day list", () => {
   assert.equal(isPeakNow(s, new Date("2026-12-21T05:00Z")), false);
 });
 test("cached tokens clamp to input", () => {
-  const u = getEffectiveUsage({ inputTokens: 100, cachedTokens: 250, outputTokens: 10, requests: 2 });
+  const u = getEffectiveUsage({ inputTokens: 100, cachedTokens: 250, outputTokens: 10 });
   assert.equal(u.cachedPerRequest, 100);
   assert.equal(u.cachedExceedsInput, true);
+});
+test("calculateCost prices one request (no volume multiplier)", () => {
+  const usage = getEffectiveUsage({ inputTokens: 1000000, cachedTokens: 500000, outputTokens: 100000 });
+  const cost = calculateCost({ inputPer1M: 2, cachedInputPer1M: 0.2, outputPer1M: 10 }, usage);
+  assert.equal(cost.input, 1); // 500k uncached × $2/1M
+  assert.ok(Math.abs(cost.cached - 0.1) < 1e-12);
+  assert.equal(cost.output, 1);
+  assert.ok(Math.abs(cost.total - 2.1) < 1e-12);
 });
 test("pickCheapest ignores free rows when paid exist, falls back otherwise", () => {
   const mk = (key, total) => ({ key, cost: { total } });
@@ -47,7 +55,7 @@ const exportFixture = [{
   vendor: { name: "Acme" },
   differentiated: false, periodLabel: "Standard rates",
   rates: { inputPer1M: 1, cachedInputPer1M: null, outputPer1M: 2 },
-  cost: { total: 0.123456, perRequest: { total: 0.001 }, input: 0.1, cached: 0.003456, output: 0.02 },
+  cost: { total: 0.123456, input: 0.1, cached: 0.003456, output: 0.02 },
 }];
 test("resultsToCSV quotes commas/quotes and blanks null cached rate", () => {
   const lines = resultsToCSV(exportFixture).split("\n");
@@ -56,9 +64,9 @@ test("resultsToCSV quotes commas/quotes and blanks null cached rate", () => {
   assert.ok(lines[1].includes("Acme,Standard,128000,1,,2,0.123456"));
 });
 test("comparisonToText summarises usage and costs", () => {
-  const text = comparisonToText(exportFixture, { requests: 10, inputPerRequest: 1000, cachedPerRequest: 100, outputPerRequest: 50 });
-  assert.ok(text.includes('Model, "Pro" (Acme): $0.123456 total'));
-  assert.ok(text.includes("10 request(s)"));
+  const text = comparisonToText(exportFixture, { inputPerRequest: 1000, cachedPerRequest: 100, outputPerRequest: 50 });
+  assert.ok(text.includes('Model, "Pro" (Acme): $0.123456 per request'));
+  assert.ok(text.includes("1000 input tokens"));
   assert.equal(comparisonToText([], null), "");
 });
 test("any period expands differentiated models only", () => {
@@ -66,6 +74,6 @@ test("any period expands differentiated models only", () => {
     { vendor: { id: "ds", name: "DS" }, models: [{ id: "m", name: "M", pricing: { peak: { inputPer1M: 1, cachedInputPer1M: null, outputPer1M: 2 }, offPeak: { inputPer1M: 0.5, cachedInputPer1M: null, outputPer1M: 1 } } }] },
     { vendor: { id: "x", name: "X" }, models: [{ id: "n", name: "N", pricing: { standard: { inputPer1M: 1, cachedInputPer1M: 0, outputPer1M: 1 } } }] },
   ];
-  const keys = buildResults(vendors, getEffectiveUsage({ inputTokens: 1000, outputTokens: 100, requests: 1 }), "any").map((r) => r.key);
+  const keys = buildResults(vendors, getEffectiveUsage({ inputTokens: 1000, outputTokens: 100 }), "any").map((r) => r.key);
   assert.deepEqual(keys, ["ds/m#peak", "ds/m#offPeak", "x/n"]);
 });
