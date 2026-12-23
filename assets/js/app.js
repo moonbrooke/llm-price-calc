@@ -49,13 +49,6 @@ const state = {
   pinned: new Set(), // keys: "vendorId/modelId"
 };
 
-const PRESETS = {
-  chat: { label: "Chatbot (short turns)", inputTokens: 4000, outputTokens: 1000, requests: 1000, cacheMode: "rate", hitRate: 20 },
-  coding: { label: "Coding agent (long context)", inputTokens: 100000, outputTokens: 8000, requests: 100, cacheMode: "rate", hitRate: 80 },
-  rag: { label: "Long-document / RAG", inputTokens: 500000, outputTokens: 2000, requests: 10, cacheMode: "rate", hitRate: 90 },
-  volume: { label: "High-volume short requests", inputTokens: 500, outputTokens: 200, requests: 100000, cacheMode: "rate", hitRate: 0 },
-};
-
 const PERIODS = new Set(["auto", "any", "peak", "offPeak"]);
 const SORT_COLUMNS = {
   name: { asc: "name", desc: "name-desc" },
@@ -646,15 +639,6 @@ function bindEvents() {
     renderTable();
   });
 
-  els.presetSelect?.addEventListener("change", () => {
-    const preset = PRESETS[els.presetSelect.value];
-    els.presetSelect.value = ""; // allow re-picking the same preset later
-    if (!preset) return;
-    Object.assign(state, preset);
-    applyStateToForm();
-    renderTable();
-  });
-
   els.copyLink?.addEventListener("click", () => copyToClipboard(els.copyLink, location.href, "Link copied"));
 
   els.exportCsv?.addEventListener("click", () => {
@@ -705,7 +689,6 @@ async function init() {
     periodMode: "period-mode",
     periodHint: "period-hint",
     resetUsage: "reset-usage",
-    presetSelect: "preset-select",
     copyLink: "copy-link",
     exportCsv: "export-csv",
     copyCsv: "copy-csv",

@@ -137,9 +137,9 @@ the source before budgeting.
   tick rows to pin models into a side-by-side comparison tray with cost
   breakdowns.
 - **Share & export:** the full scenario (usage, period, sort, filters,
-  pinned models) is reflected in the URL — use “Copy share link”. Load a
-  preset scenario from the usage form, and export the visible results as
-  CSV (download or copy) or copy a plain-text comparison summary.
+  pinned models) is reflected in the URL — use “Copy share link”. Export
+  the visible results as CSV (download or copy) or copy a plain-text
+  comparison summary.
 - **Peak/off-peak:** Auto (current UTC time), Any (both peak and off-peak
   rows where defined), Peak or Off-peak. Models without differentiated
   pricing always use their standard rates.
