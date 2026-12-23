@@ -216,7 +216,7 @@ export function customResult(rates, usage) {
   return {
     key: "custom/custom",
     vendor: { id: "custom", name: "Custom" },
-    model: { id: "custom", name: "Custom model" },
+    model: { id: "custom", name: "User's Custom" },
     rates: normalized,
     periodUsed: "standard",
     periodLabel: PERIOD_LABELS.standard,
