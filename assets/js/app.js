@@ -47,6 +47,16 @@ const state = {
   pinned: new Set(), // keys: "vendorId/modelId"
 };
 
+const PRESETS = {
+  chat: { label: "Chatbot (short turns)", inputTokens: 4000, outputTokens: 1000, requests: 1000, cacheMode: "rate", hitRate: 20 },
+  coding: { label: "Coding agent (long context)", inputTokens: 100000, outputTokens: 8000, requests: 100, cacheMode: "rate", hitRate: 80 },
+  rag: { label: "Long-document / RAG", inputTokens: 500000, outputTokens: 2000, requests: 10, cacheMode: "rate", hitRate: 90 },
+  volume: { label: "High-volume short requests", inputTokens: 500, outputTokens: 200, requests: 100000, cacheMode: "rate", hitRate: 0 },
+};
+
+const PERIODS = new Set(["auto", "any", "peak", "offPeak"]);
+const SORTS = new Set(["total-asc", "total-desc", "input-asc", "output-asc", "name"]);
+
 let vendors = [];
 
 const $ = (selector) => document.querySelector(selector);
@@ -80,6 +90,70 @@ function saveState() {
   } catch {
     /* non-fatal */
   }
+  syncURLState();
+}
+
+/** Reflect the current scenario in the URL (non-default values only) so it can be shared/bookmarked. */
+function syncURLState() {
+  try {
+    const p = new URLSearchParams();
+    const setNum = (param, value, fallback) => {
+      if (Number.isFinite(value) && value !== fallback) p.set(param, String(value));
+    };
+    setNum("input", state.inputTokens, DEFAULTS.inputTokens);
+    setNum("output", state.outputTokens, DEFAULTS.outputTokens);
+    setNum("requests", state.requests, DEFAULTS.requests);
+    if (state.cacheMode !== DEFAULTS.cacheMode) p.set("cacheMode", state.cacheMode);
+    if (state.cacheMode === "tokens") setNum("cached", state.cachedTokens, DEFAULTS.cachedTokens);
+    else setNum("hitRate", Math.round(state.hitRate * 10) / 10, DEFAULTS.hitRate);
+    if (state.period !== DEFAULTS.period) p.set("period", state.period);
+    if (state.sort !== DEFAULTS.sort) p.set("sort", state.sort);
+    if (state.hideOlderModels !== DEFAULTS.hideOlderModels) p.set("hideOlder", state.hideOlderModels ? "1" : "0");
+    if (state.vendorFilter !== "all") p.set("vendor", state.vendorFilter);
+    if (state.search.trim()) p.set("q", state.search.trim());
+    if (state.pinnedOnly) p.set("pinnedOnly", "1");
+    if (state.pinned.size) p.set("pinned", [...state.pinned].join(","));
+    const qs = p.toString();
+    history.replaceState(null, "", qs ? `${location.pathname}?${qs}` : location.pathname);
+  } catch {
+    /* URL sync is best-effort (e.g. some file:// configurations) */
+  }
+}
+
+/** URL parameters override saved preferences (shared links should win). Returns true if any were present. */
+function applyURLState() {
+  let params;
+  try {
+    params = new URLSearchParams(location.search);
+  } catch {
+    return false;
+  }
+  let applied = false;
+  const num = (param, key) => {
+    if (!params.has(param)) return;
+    const v = parseCount(params.get(param));
+    if (Number.isFinite(v) && v >= 0) { state[key] = v; applied = true; }
+  };
+  num("input", "inputTokens");
+  num("output", "outputTokens");
+  num("requests", "requests");
+  num("cached", "cachedTokens");
+  if (params.has("hitRate")) {
+    const v = parseCount(params.get("hitRate"));
+    if (Number.isFinite(v)) { state.hitRate = Math.min(100, Math.max(0, v)); applied = true; }
+  }
+  if (["tokens", "rate"].includes(params.get("cacheMode"))) { state.cacheMode = params.get("cacheMode"); applied = true; }
+  if (PERIODS.has(params.get("period"))) { state.period = params.get("period"); applied = true; }
+  if (SORTS.has(params.get("sort"))) { state.sort = params.get("sort"); applied = true; }
+  if (params.has("hideOlder")) { state.hideOlderModels = params.get("hideOlder") !== "0"; applied = true; }
+  if (params.get("vendor")) { state.vendorFilter = params.get("vendor"); applied = true; }
+  if (params.get("q")) { state.search = params.get("q"); applied = true; }
+  if (params.get("pinnedOnly") === "1") { state.pinnedOnly = true; applied = true; }
+  if (params.get("pinned")) {
+    state.pinned = new Set(params.get("pinned").split(",").map((s) => s.trim()).filter(Boolean));
+    applied = true;
+  }
+  return applied;
 }
 
 /**
@@ -412,6 +486,8 @@ function applyStateToForm() {
   els.cachedTokens.value = state.cachedTokens;
   els.hitRateNumber.value = state.hitRate;
   els.sortBy.value = state.sort;
+  els.searchInput.value = state.search;
+  els.pinnedOnly.checked = state.pinnedOnly;
   els.hideOlderModels.checked = state.hideOlderModels;
   setSegmented(els.periodMode, state.period);
   setCacheMode(state.cacheMode);
@@ -516,6 +592,27 @@ function bindEvents() {
     applyStateToForm();
     renderTable();
   });
+
+  els.presetSelect?.addEventListener("change", () => {
+    const preset = PRESETS[els.presetSelect.value];
+    els.presetSelect.value = ""; // allow re-picking the same preset later
+    if (!preset) return;
+    Object.assign(state, preset);
+    applyStateToForm();
+    renderTable();
+  });
+
+  els.copyLink?.addEventListener("click", async () => {
+    const button = els.copyLink;
+    const original = button.textContent;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      button.textContent = "Link copied";
+    } catch {
+      button.textContent = "Copy failed — use the address bar";
+    }
+    setTimeout(() => { button.textContent = original; }, 2000);
+  });
 }
 
 async function init() {
@@ -534,6 +631,8 @@ async function init() {
     periodMode: "period-mode",
     periodHint: "period-hint",
     resetUsage: "reset-usage",
+    presetSelect: "preset-select",
+    copyLink: "copy-link",
     cheapestModel: "cheapest-model",
     cheapestTotal: "cheapest-total",
     cheapestPerRequest: "cheapest-per-request",
@@ -560,6 +659,7 @@ async function init() {
 
   initTheme();
   loadState();
+  applyURLState(); // shared-link parameters win over saved preferences
   applyStateToForm();
   bindEvents();
 
@@ -581,6 +681,9 @@ async function init() {
     return;
   }
 
+  if (state.vendorFilter !== "all" && !vendors.some((v) => v.vendor.id === state.vendorFilter)) {
+    state.vendorFilter = "all";
+  }
   renderVendorChips();
   renderStats();
   renderReference();

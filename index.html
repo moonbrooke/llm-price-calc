@@ -127,6 +127,27 @@
                     </div>
 
                     <div>
+                        <label for="preset-select"
+                            class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                            Preset scenario
+                        </label>
+                        <select id="preset-select" class="field-input cursor-pointer">
+                            <option value="">Load a preset…</option>
+                            <option value="chat">Chatbot (short turns)</option>
+                            <option value="coding">Coding agent (long context)</option>
+                            <option value="rag">Long-document / RAG</option>
+                            <option value="volume">High-volume short requests</option>
+                        </select>
+                        <div class="mt-2 flex items-center justify-between gap-2">
+                            <p class="text-xs text-muted">Fills the fields below; tweak anything.</p>
+                            <button id="copy-link" type="button"
+                                class="shrink-0 rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">
+                                Copy share link
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
                         <label for="input-tokens"
                             class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
                             Input tokens <span class="font-normal normal-case">/ request</span>
