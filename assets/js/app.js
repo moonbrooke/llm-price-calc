@@ -547,6 +547,7 @@ async function init() {
     compareGrid: "compare-grid",
     compareEmpty: "compare-empty",
     compareClear: "compare-clear",
+    partialWarning: "partial-warning",
     pricingList: "pricing-list",
     statModels: "stat-models",
     statVendors: "stat-vendors",
@@ -563,7 +564,16 @@ async function init() {
   bindEvents();
 
   try {
-    vendors = await loadPricingData();
+    const loaded = await loadPricingData();
+    vendors = loaded.vendors;
+    if (loaded.skipped?.length) {
+      const list = loaded.skipped
+        .map((s) => `<li><code class="rounded bg-bg px-1.5 py-0.5 text-xs">${escapeHTML(s.filename)}</code> — ${escapeHTML(s.message)}</li>`)
+        .join("");
+      els.partialWarning.innerHTML =
+        `Some pricing data could not be loaded and was skipped. The models below may be incomplete:<ul class="mt-2 list-disc space-y-1 pl-5">${list}</ul>`;
+      els.partialWarning.style.display = "";
+    }
   } catch (error) {
     console.error(error);
     els.errorBox.style.display = "";
