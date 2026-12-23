@@ -231,7 +231,7 @@ function periodHintText() {
   }
   if (state.period === "any") {
     return differentiated.length
-      ? `Showing both peak and off-peak variants for ${differentiated.map((v) => v.vendor.name).join(", ")} (those models appear twice); other models use standard rates.`
+      ? `Showing both peak and off-peak variants for ${differentiated.map((v) => v.vendor.name).join(", ")}; other models use standard rates.`
       : "No vendor differentiates peak/off-peak; showing standard rates.";
   }
   const label = { peak: "Peak", offPeak: "Off-peak" }[state.period] ?? "Standard";
