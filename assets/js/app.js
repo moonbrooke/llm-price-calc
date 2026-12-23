@@ -231,8 +231,13 @@ function renderTable() {
   });
   const sorted = sortResults(filtered, state.sort);
 
+  // In "any" period, differentiated models appear once per variant, so
+  // rows can exceed the distinct model count — say both when they differ.
+  const distinctModels = new Set(allResults.map((r) => `${r.vendor.id}/${r.model.id}`)).size;
   els.resultCount.textContent =
-    `Showing ${sorted.length} of ${allResults.length} models · USD, per ${formatNumber(usage.requests)} request(s)`;
+    allResults.length !== distinctModels
+      ? `Showing ${sorted.length} of ${allResults.length} rows · ${distinctModels} models · USD, per ${formatNumber(usage.requests)} request(s)`
+      : `Showing ${sorted.length} of ${allResults.length} models · USD, per ${formatNumber(usage.requests)} request(s)`;
 
   if (sorted.length === 0) {
     els.resultsBody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters.</td></tr>`;
