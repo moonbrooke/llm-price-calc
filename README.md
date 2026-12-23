@@ -133,11 +133,18 @@ the source before budgeting.
 - **Inputs:** input/output tokens per request (accepts `200k`, `1.5M`, …),
   request volume, and cached input as tokens or hit-rate %.
 - **Compare:** all models priced for the same usage in one sortable table
-  (search + vendor filter); tick rows to pin models into a side-by-side
-  comparison tray with cost breakdowns.
+  (click a column header to sort; search + multi-select vendor filter);
+  tick rows to pin models into a side-by-side comparison tray with cost
+  breakdowns.
+- **Share & export:** the full scenario (usage, period, sort, filters,
+  pinned models) is reflected in the URL — use “Copy share link”. Load a
+  preset scenario from the usage form, and export the visible results as
+  CSV (download or copy) or copy a plain-text comparison summary.
 - **Peak/off-peak:** Auto (current UTC time), Any (both peak and off-peak
   rows where defined), Peak or Off-peak. Models without differentiated
   pricing always use their standard rates.
 - **Light/dark mode:** toggle in the header, persisted in `localStorage`,
   defaults to your OS preference. Usage inputs persist too.
+- **Tests:** `npm test` runs the unit tests for the pricing logic and
+  validates every vendor JSON file.
 - Everything runs client-side; no data leaves the browser.

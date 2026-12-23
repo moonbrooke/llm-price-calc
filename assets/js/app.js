@@ -44,7 +44,7 @@ const DEFAULTS = {
 const state = {
   ...DEFAULTS,
   search: "",
-  vendorFilter: "all",
+  vendorIds: new Set(), // selected vendors; empty = all vendors
   pinnedOnly: false,
   pinned: new Set(), // keys: "vendorId/modelId"
 };
@@ -128,7 +128,7 @@ function syncURLState() {
     if (state.period !== DEFAULTS.period) p.set("period", state.period);
     if (state.sort !== DEFAULTS.sort) p.set("sort", state.sort);
     if (state.hideOlderModels !== DEFAULTS.hideOlderModels) p.set("hideOlder", state.hideOlderModels ? "1" : "0");
-    if (state.vendorFilter !== "all") p.set("vendor", state.vendorFilter);
+    if (state.vendorIds.size) p.set("vendors", [...state.vendorIds].join(","));
     if (state.search.trim()) p.set("q", state.search.trim());
     if (state.pinnedOnly) p.set("pinnedOnly", "1");
     if (state.pinned.size) p.set("pinned", [...state.pinned].join(","));
@@ -165,7 +165,12 @@ function applyURLState() {
   if (PERIODS.has(params.get("period"))) { state.period = params.get("period"); applied = true; }
   if (SORTS.has(params.get("sort"))) { state.sort = params.get("sort"); applied = true; }
   if (params.has("hideOlder")) { state.hideOlderModels = params.get("hideOlder") !== "0"; applied = true; }
-  if (params.get("vendor")) { state.vendorFilter = params.get("vendor"); applied = true; }
+  // "vendors" (multi) wins; legacy single "vendor" param still accepted.
+  const vendorParam = params.get("vendors") ?? params.get("vendor");
+  if (vendorParam) {
+    state.vendorIds = new Set(vendorParam.split(",").map((s) => s.trim()).filter(Boolean));
+    applied = true;
+  }
   if (params.get("q")) { state.search = params.get("q"); applied = true; }
   if (params.get("pinnedOnly") === "1") { state.pinnedOnly = true; applied = true; }
   if (params.get("pinned")) {
@@ -325,7 +330,7 @@ function renderTable() {
 
   const query = state.search.trim().toLowerCase();
   const filtered = allResults.filter((r) => {
-    if (state.vendorFilter !== "all" && r.vendor.id !== state.vendorFilter) return false;
+    if (state.vendorIds.size && !state.vendorIds.has(r.vendor.id)) return false;
     if (state.hideOlderModels && r.model.older) return false;
     if (state.pinnedOnly && !state.pinned.has(r.key)) return false;
     if (
@@ -500,11 +505,19 @@ function renderStats() {
 function renderVendorChips() {
   const chips = [{ id: "all", name: "All vendors" }, ...vendors.map((v) => v.vendor)];
   els.vendorFilter.innerHTML = chips
-    .map(
-      (v) =>
-        `<button type="button" data-value="${escapeHTML(v.id)}" data-active="${v.id === state.vendorFilter}">${escapeHTML(v.name)}</button>`,
-    )
+    .map((v) => {
+      const active = v.id === "all" ? state.vendorIds.size === 0 : state.vendorIds.has(v.id);
+      return `<button type="button" data-value="${escapeHTML(v.id)}" data-active="${active}" aria-pressed="${active}">${escapeHTML(v.name)}</button>`;
+    })
     .join("");
+}
+
+/** Toggle one vendor in the multi-select filter; "all" clears the selection. */
+function toggleVendor(id) {
+  if (id === "all") state.vendorIds.clear();
+  else if (state.vendorIds.has(id)) state.vendorIds.delete(id);
+  else state.vendorIds.add(id);
+  renderVendorChips();
 }
 
 function setCacheMode(mode) {
@@ -582,8 +595,7 @@ function bindEvents() {
   els.vendorFilter.addEventListener("click", (event) => {
     const button = event.target.closest("[data-value]");
     if (!button) return;
-    state.vendorFilter = button.dataset.value;
-    setSegmented(els.vendorFilter, state.vendorFilter);
+    toggleVendor(button.dataset.value);
     renderTable();
   });
 
@@ -745,9 +757,8 @@ async function init() {
     return;
   }
 
-  if (state.vendorFilter !== "all" && !vendors.some((v) => v.vendor.id === state.vendorFilter)) {
-    state.vendorFilter = "all";
-  }
+  // Drop any URL-supplied vendor ids that don't exist in the loaded data.
+  state.vendorIds = new Set([...state.vendorIds].filter((id) => vendors.some((v) => v.vendor.id === id)));
   renderVendorChips();
   renderStats();
   renderReference();
