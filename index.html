@@ -123,7 +123,8 @@
                     <div>
                         <label for="input-tokens"
                             class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                            Input tokens <span class="font-normal normal-case">/ request</span>
+                            Input tokens <span class="font-normal normal-case">(total, cached and
+                                uncached)</span>
                         </label>
                         <input id="input-tokens" class="field-input tabular-nums" type="text" inputmode="numeric"
                             autocomplete="off" placeholder="e.g. 20000, 200k, 1.5M" />
@@ -132,7 +133,7 @@
                     <div>
                         <label for="output-tokens"
                             class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                            Output tokens <span class="font-normal normal-case">/ request</span>
+                            Output tokens
                         </label>
                         <input id="output-tokens" class="field-input tabular-nums" type="text" inputmode="numeric"
                             autocomplete="off" placeholder="e.g. 2000, 2k" />
@@ -239,7 +240,8 @@
                         <p class="text-xs text-muted">Tip: click a column header to sort by it.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-                        <div id="vendor-filter" class="chips" role="group" aria-label="Filter by vendor (select one or more; All vendors clears)"></div>
+                        <div id="vendor-filter" class="chips" role="group"
+                            aria-label="Filter by vendor (select one or more; All vendors clears)"></div>
                         <label class="ml-auto flex cursor-pointer items-center gap-2 text-xs text-muted">
                             <input id="hide-older-models" type="checkbox" class="h-4 w-4" checked />
                             Hide older models
@@ -268,11 +270,21 @@
                                 <tr class="bg-surface text-left text-[11px] uppercase tracking-[0.12em] text-muted">
                                     <th class="px-2 py-3 font-semibold sm:px-4"><span class="sr-only">Compare</span>
                                     </th>
-                                    <th class="px-2 py-3 font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="name">Model <span class="sort-ind"></span></button></th>
-                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="input">Input / 1M <span class="sort-ind"></span></button></th>
-                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="cached">Cached / 1M <span class="sort-ind"></span></button></th>
-                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="output">Output / 1M <span class="sort-ind"></span></button></th>
-                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="ascending"><button type="button" class="sort-btn" data-sort-base="total">Cost / request <span class="sort-ind">↑</span></button></th>
+                                    <th class="px-2 py-3 font-semibold sm:px-4" aria-sort="none"><button type="button"
+                                            class="sort-btn" data-sort-base="name">Model <span
+                                                class="sort-ind"></span></button></th>
+                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button
+                                            type="button" class="sort-btn" data-sort-base="input">Input / 1M <span
+                                                class="sort-ind"></span></button></th>
+                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button
+                                            type="button" class="sort-btn" data-sort-base="cached">Cached / 1M <span
+                                                class="sort-ind"></span></button></th>
+                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button
+                                            type="button" class="sort-btn" data-sort-base="output">Output / 1M <span
+                                                class="sort-ind"></span></button></th>
+                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="ascending"><button
+                                            type="button" class="sort-btn" data-sort-base="total">Cost / request <span
+                                                class="sort-ind">↑</span></button></th>
                                     <th class="px-2 py-3 text-right font-semibold sm:px-4">vs cheapest</th>
                                 </tr>
                             </thead>
@@ -289,9 +301,11 @@
                     <p id="result-count" class="text-xs text-muted tabular-nums" aria-live="polite"></p>
                     <span class="flex items-center gap-2">
                         <button id="copy-csv" type="button"
-                            class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">Copy CSV</button>
+                            class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">Copy
+                            CSV</button>
                         <button id="export-csv" type="button"
-                            class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">Download CSV</button>
+                            class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">Download
+                            CSV</button>
                     </span>
                 </div>
             </section>
@@ -328,7 +342,8 @@
                     <h3 class="text-sm font-semibold">Peak &amp; off-peak</h3>
                     <p class="mt-2 text-sm leading-relaxed text-muted">
                         Some vendors charge differently by time of day (currently DeepSeek). “Auto” picks the
-                        rate set that applies right now in UTC; you can also force Peak or Off-peak, or show both with “Any”.
+                        rate set that applies right now in UTC; you can also force Peak or Off-peak, or show both with
+                        “Any”.
                         Models without differentiated pricing always use their standard rates.
                     </p>
                 </article>
