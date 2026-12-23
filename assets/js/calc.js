@@ -167,7 +167,7 @@ function csvCell(value) {
 
 /** Results as CSV text (header + one row per result), for export/copy. */
 export function resultsToCSV(results) {
-  const header = ["Model", "Vendor", "Period", "Context window", "Input per 1M (USD)", "Cached per 1M (USD)", "Output per 1M (USD)", "Cost per request (USD)"];
+  const header = ["Model", "Vendor", "Period", "Context window", "Input per 1M (USD)", "Cached per 1M (USD)", "Output per 1M (USD)", "Usage cost (USD)"];
   const lines = [header.map(csvCell).join(",")];
   for (const r of results) {
     lines.push([
@@ -185,12 +185,12 @@ export function comparisonToText(pinned, usage) {
   const money = (n) => `$${Number(n).toFixed(6).replace(/\.?0+$/, "") || "0"}`;
   const lines = [
     "LLM cost comparison",
-    `Usage per request: ${usage.inputPerRequest} input tokens (${usage.cachedPerRequest} cached), ${usage.outputPerRequest} output tokens`,
+    `Usage: ${usage.inputPerRequest} input tokens (${usage.cachedPerRequest} cached), ${usage.outputPerRequest} output tokens`,
     "",
   ];
   for (const r of pinned) {
     lines.push(
-      `${r.model.name} (${r.vendor.name}${r.differentiated ? `, ${r.periodLabel.replace(" rates", "")}` : ""}): ${money(r.cost.total)} per request ` +
+      `${r.model.name} (${r.vendor.name}${r.differentiated ? `, ${r.periodLabel.replace(" rates", "")}` : ""}): ${money(r.cost.total)} ` +
       `(input ${money(r.cost.input)}, cached ${money(r.cost.cached)}, output ${money(r.cost.output)})`,
     );
   }

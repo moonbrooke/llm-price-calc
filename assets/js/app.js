@@ -298,7 +298,7 @@ function renderTray(allResults) {
             aria-label="Remove ${escapeHTML(r.model.name)} from comparison">✕</button>
         </div>
         <p class="mt-3 text-xl font-semibold tabular-nums">${formatUSD(r.cost.total)}</p>
-        <p class="text-xs text-muted">per request</p>
+        <p class="text-xs text-muted">usage cost</p>
         <dl class="mt-3 space-y-1 border-t border-line pt-3 text-xs">
           <div class="flex justify-between"><dt class="text-muted">Input</dt><dd class="tabular-nums">${formatUSD(r.cost.input)}</dd></div>
           <div class="flex justify-between"><dt class="text-muted">Cached input</dt><dd class="tabular-nums">${formatUSD(r.cost.cached)}</dd></div>
@@ -360,8 +360,8 @@ function renderTable() {
   const distinctModels = new Set(allResults.map((r) => `${r.vendor.id}/${r.model.id}`)).size;
   els.resultCount.textContent =
     allResults.length !== distinctModels
-      ? `Showing ${sorted.length} of ${allResults.length} rows · ${distinctModels} models · USD, per request`
-      : `Showing ${sorted.length} of ${allResults.length} models · USD, per request`;
+      ? `Showing ${sorted.length} of ${allResults.length} rows · ${distinctModels} models · USD`
+      : `Showing ${sorted.length} of ${allResults.length} models · USD`;
 
   if (sorted.length === 0) {
     els.resultsBody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters.</td></tr>`;
