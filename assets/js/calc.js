@@ -172,6 +172,43 @@ export function pickCheapest(results) {
   return pool.reduce((best, r) => (!best || r.cost.total < best.cost.total ? r : best), null);
 }
 
+function csvCell(value) {
+  const text = value == null ? "" : String(value);
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/** Results as CSV text (header + one row per result), for export/copy. */
+export function resultsToCSV(results) {
+  const header = ["Model", "Vendor", "Period", "Context window", "Input per 1M (USD)", "Cached per 1M (USD)", "Output per 1M (USD)", "Total cost (USD)", "Cost per request (USD)"];
+  const lines = [header.map(csvCell).join(",")];
+  for (const r of results) {
+    lines.push([
+      r.model.name, r.vendor.name, r.differentiated ? r.periodLabel.replace(" rates", "") : "Standard",
+      r.model.contextWindow ?? "", r.rates.inputPer1M, r.rates.cachedInputPer1M ?? "", r.rates.outputPer1M,
+      r.cost.total.toFixed(6), r.cost.perRequest.total.toFixed(6),
+    ].map(csvCell).join(","));
+  }
+  return lines.join("\n");
+}
+
+/** Plain-text comparison summary for pasting into a doc/chat. */
+export function comparisonToText(pinned, usage) {
+  if (!pinned?.length) return "";
+  const money = (n) => `$${Number(n).toFixed(6).replace(/\.?0+$/, "") || "0"}`;
+  const lines = [
+    "LLM cost comparison",
+    `Usage: ${usage.requests} request(s), ${usage.inputPerRequest} input tokens (${usage.cachedPerRequest} cached), ${usage.outputPerRequest} output tokens per request`,
+    "",
+  ];
+  for (const r of pinned) {
+    lines.push(
+      `${r.model.name} (${r.vendor.name}${r.differentiated ? `, ${r.periodLabel.replace(" rates", "")}` : ""}): ${money(r.cost.total)} total, ${money(r.cost.perRequest.total)}/request ` +
+      `(input ${money(r.cost.input)}, cached ${money(r.cost.cached)}, output ${money(r.cost.output)})`,
+    );
+  }
+  return lines.join("\n");
+}
+
 export function sortResults(results, sortKey) {
   const sorted = [...results];
   switch (sortKey) {

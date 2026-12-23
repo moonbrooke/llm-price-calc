@@ -7,10 +7,12 @@
 import { loadPricingData } from "./data.js";
 import {
   buildResults,
+  comparisonToText,
   getEffectiveUsage,
   hasDifferentiatedPricing,
   isPeakNow,
   pickCheapest,
+  resultsToCSV,
   sortResults,
 } from "./calc.js";
 import {
@@ -58,6 +60,10 @@ const PERIODS = new Set(["auto", "any", "peak", "offPeak"]);
 const SORTS = new Set(["total-asc", "total-desc", "input-asc", "output-asc", "name"]);
 
 let vendors = [];
+// Last rendered results, kept for CSV/summary export handlers.
+let lastVisibleResults = [];
+let lastAllResults = [];
+let lastUsage = null;
 
 const $ = (selector) => document.querySelector(selector);
 const els = {};
@@ -242,6 +248,7 @@ function renderTray(allResults) {
 
   els.compareEmpty.style.display = pinned.length ? "none" : "";
   els.compareClear.style.display = pinned.length ? "" : "none";
+  if (els.copySummary) els.copySummary.style.display = pinned.length ? "" : "none";
 
   els.compareGrid.innerHTML = pinned
     .map(
@@ -304,6 +311,9 @@ function renderTable() {
     return true;
   });
   const sorted = sortResults(filtered, state.sort);
+  lastVisibleResults = sorted;
+  lastAllResults = allResults;
+  lastUsage = usage;
 
   // In "any" period, differentiated models appear once per variant, so
   // rows can exceed the distinct model count — say both when they differ.
@@ -602,17 +612,38 @@ function bindEvents() {
     renderTable();
   });
 
-  els.copyLink?.addEventListener("click", async () => {
-    const button = els.copyLink;
-    const original = button.textContent;
-    try {
-      await navigator.clipboard.writeText(location.href);
-      button.textContent = "Link copied";
-    } catch {
-      button.textContent = "Copy failed — use the address bar";
-    }
-    setTimeout(() => { button.textContent = original; }, 2000);
+  els.copyLink?.addEventListener("click", () => copyToClipboard(els.copyLink, location.href, "Link copied"));
+
+  els.exportCsv?.addEventListener("click", () => {
+    const blob = new Blob([resultsToCSV(lastVisibleResults)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "llm-prices.csv";
+    a.click();
+    URL.revokeObjectURL(url);
   });
+
+  els.copyCsv?.addEventListener("click", () =>
+    copyToClipboard(els.copyCsv, resultsToCSV(lastVisibleResults), "CSV copied"));
+
+  els.copySummary?.addEventListener("click", () => {
+    const pinned = lastAllResults
+      .filter((r) => state.pinned.has(r.key))
+      .sort((a, b) => a.cost.total - b.cost.total);
+    copyToClipboard(els.copySummary, comparisonToText(pinned, lastUsage), "Summary copied");
+  });
+}
+
+async function copyToClipboard(button, text, successLabel) {
+  const original = button.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = successLabel;
+  } catch {
+    button.textContent = "Copy failed";
+  }
+  setTimeout(() => { button.textContent = original; }, 2000);
 }
 
 async function init() {
@@ -633,6 +664,9 @@ async function init() {
     resetUsage: "reset-usage",
     presetSelect: "preset-select",
     copyLink: "copy-link",
+    exportCsv: "export-csv",
+    copyCsv: "copy-csv",
+    copySummary: "copy-summary",
     cheapestModel: "cheapest-model",
     cheapestTotal: "cheapest-total",
     cheapestPerRequest: "cheapest-per-request",

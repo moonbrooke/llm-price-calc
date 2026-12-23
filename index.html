@@ -239,10 +239,16 @@
                 <div>
                     <div class="mb-3 flex items-center justify-between gap-3">
                         <h2 class="text-sm font-semibold uppercase tracking-[0.12em]">Compare selected models</h2>
-                        <button id="compare-clear" type="button" style="display:none"
-                            class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">
-                            Clear all
-                        </button>
+                        <span class="flex items-center gap-2">
+                            <button id="copy-summary" type="button" style="display:none"
+                                class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">
+                                Copy summary
+                            </button>
+                            <button id="compare-clear" type="button" style="display:none"
+                                class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">
+                                Clear all
+                            </button>
+                        </span>
                     </div>
                     <p id="compare-empty"
                         class="rounded-lg border border-dashed border-line px-5 py-6 text-center text-sm text-muted">
@@ -325,7 +331,15 @@
                         </table>
                     </div>
                 </div>
-                <p id="result-count" class="text-xs text-muted tabular-nums" aria-live="polite"></p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p id="result-count" class="text-xs text-muted tabular-nums" aria-live="polite"></p>
+                    <span class="flex items-center gap-2">
+                        <button id="copy-csv" type="button"
+                            class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">Copy CSV</button>
+                        <button id="export-csv" type="button"
+                            class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">Download CSV</button>
+                    </span>
+                </div>
             </section>
         </div>
 

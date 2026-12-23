@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest } from "../assets/js/calc.js";
+import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText } from "../assets/js/calc.js";
 
 const wrapSchedule = { days: [1], rangesUtc: [{ start: "22:00", end: "02:00" }] }; // Mon only
 
@@ -32,6 +32,25 @@ test("pickCheapest ignores free rows when paid exist, falls back otherwise", () 
   assert.equal(pickCheapest([mk("free", 0), mk("b", 5), mk("a", 2)]).key, "a");
   assert.equal(pickCheapest([mk("free", 0)]).key, "free");
   assert.equal(pickCheapest([]), null);
+});
+const exportFixture = [{
+  model: { name: 'Model, "Pro"', contextWindow: 128000 },
+  vendor: { name: "Acme" },
+  differentiated: false, periodLabel: "Standard rates",
+  rates: { inputPer1M: 1, cachedInputPer1M: null, outputPer1M: 2 },
+  cost: { total: 0.123456, perRequest: { total: 0.001 }, input: 0.1, cached: 0.003456, output: 0.02 },
+}];
+test("resultsToCSV quotes commas/quotes and blanks null cached rate", () => {
+  const lines = resultsToCSV(exportFixture).split("\n");
+  assert.match(lines[0], /^Model,Vendor,Period/);
+  assert.ok(lines[1].startsWith('"Model, ""Pro"""'));
+  assert.ok(lines[1].includes("Acme,Standard,128000,1,,2,0.123456"));
+});
+test("comparisonToText summarises usage and costs", () => {
+  const text = comparisonToText(exportFixture, { requests: 10, inputPerRequest: 1000, cachedPerRequest: 100, outputPerRequest: 50 });
+  assert.ok(text.includes('Model, "Pro" (Acme): $0.123456 total'));
+  assert.ok(text.includes("10 request(s)"));
+  assert.equal(comparisonToText([], null), "");
 });
 test("any period expands differentiated models only", () => {
   const vendors = [
