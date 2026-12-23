@@ -336,8 +336,8 @@ function renderReference() {
           <a class="shrink-0 text-xs text-muted underline-offset-4 hover:text-ink hover:underline"
              href="${escapeHTML(v.sourceUrl)}" target="_blank" rel="noopener">Vendor pricing ↗</a>
         </summary>
-        <div>
-          <table class="w-full table-fixed text-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[560px] table-fixed text-sm">
             <colgroup>
               <col style="width:40%" />
               <col style="width:15%" />
