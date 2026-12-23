@@ -29,15 +29,20 @@ function toMinutes(hhmm) {
 export function isPeakNow(schedule, date = new Date()) {
   if (!schedule?.rangesUtc?.length) return false;
   const day = date.getUTCDay();
-  if (Array.isArray(schedule.days) && !schedule.days.includes(day)) return false;
+  const dayAllowed = (d) => !Array.isArray(schedule.days) || schedule.days.includes(d);
   const nowMinutes = date.getUTCHours() * 60 + date.getUTCMinutes();
   return schedule.rangesUtc.some((range) => {
     const start = toMinutes(range.start);
     const end = toMinutes(range.end);
-    // Support ranges that wrap past midnight (e.g. 22:00–02:00).
-    return end > start
-      ? nowMinutes >= start && nowMinutes < end
-      : nowMinutes >= start || nowMinutes < end;
+    if (end > start) {
+      return dayAllowed(day) && nowMinutes >= start && nowMinutes < end;
+    }
+    // Range wraps past midnight (e.g. Mon 22:00–02:00): the tail belongs to
+    // the *next* day, so early-morning hours check the previous day.
+    return (
+      (dayAllowed(day) && nowMinutes >= start) ||
+      (dayAllowed((day + 6) % 7) && nowMinutes < end)
+    );
   });
 }
 

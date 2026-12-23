@@ -5,6 +5,7 @@
   "description": "Static LLM price calculator: compare model costs by input, output and cached tokens, with peak/off-peak pricing.",
   "type": "module",
   "scripts": {
-    "serve": "npx --yes serve ."
+    "serve": "npx --yes serve .",
+    "test": "node --test tests/"
   }
 }
