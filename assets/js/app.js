@@ -10,6 +10,7 @@ import {
   getEffectiveUsage,
   hasDifferentiatedPricing,
   isPeakNow,
+  pickCheapest,
   sortResults,
 } from "./calc.js";
 import {
@@ -163,7 +164,7 @@ function renderTray(allResults) {
   const pinned = allResults
     .filter((r) => state.pinned.has(r.key))
     .sort((a, b) => a.cost.total - b.cost.total);
-  const cheapest = pinned[0];
+  const cheapest = pickCheapest(pinned);
 
   els.compareEmpty.style.display = pinned.length ? "none" : "";
   els.compareClear.style.display = pinned.length ? "" : "none";
@@ -190,7 +191,7 @@ function renderTray(allResults) {
           <div class="flex justify-between"><dt class="text-muted">Output</dt><dd class="tabular-nums">${formatUSD(r.cost.output)}</dd></div>
         </dl>
         ${
-          cheapest && r.key !== cheapest.key
+          cheapest && cheapest.cost.total > 0 && r.key !== cheapest.key
             ? `<p class="mt-2 text-xs text-muted">${deltaText(r, cheapest)} vs cheapest model</p>`
             : ""
         }
@@ -203,13 +204,8 @@ function renderTable() {
   const usage = readUsage();
   const allResults = buildResults(vendors, usage, state.period);
   // $0 rows are free-trial endpoints (e.g. NVIDIA NIM), not production
-  // prices, so the "cheapest" headline is picked among paid models when
-  // any exist; free rows are still listed and labelled via deltaText.
-  const paidResults = allResults.filter((r) => r.cost.total > 0);
-  const cheapest = (paidResults.length ? paidResults : allResults).reduce(
-    (best, r) => (!best || r.cost.total < best.cost.total ? r : best),
-    null,
-  );
+  // prices, so the "cheapest" headline ignores them when paid models exist.
+  const cheapest = pickCheapest(allResults);
 
   // Cheapest summary (always over ALL models, ignores filters).
   if (cheapest) {

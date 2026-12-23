@@ -160,6 +160,18 @@ export function buildResults(vendors, usage, period = "auto", now = new Date()) 
   return results;
 }
 
+/**
+ * Cheapest result, ignoring $0 rows (free-trial endpoints, not production
+ * prices) when any paid result exists. Used by both the headline summary
+ * and the comparison tray so they always agree.
+ */
+export function pickCheapest(results) {
+  if (!results?.length) return null;
+  const paid = results.filter((r) => r.cost.total > 0);
+  const pool = paid.length ? paid : results;
+  return pool.reduce((best, r) => (!best || r.cost.total < best.cost.total ? r : best), null);
+}
+
 export function sortResults(results, sortKey) {
   const sorted = [...results];
   switch (sortKey) {

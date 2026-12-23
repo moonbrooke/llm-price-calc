@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPeakNow, getEffectiveUsage, buildResults } from "../assets/js/calc.js";
+import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest } from "../assets/js/calc.js";
 
 const wrapSchedule = { days: [1], rangesUtc: [{ start: "22:00", end: "02:00" }] }; // Mon only
 
@@ -26,6 +26,12 @@ test("cached tokens clamp to input", () => {
   const u = getEffectiveUsage({ inputTokens: 100, cachedTokens: 250, outputTokens: 10, requests: 2 });
   assert.equal(u.cachedPerRequest, 100);
   assert.equal(u.cachedExceedsInput, true);
+});
+test("pickCheapest ignores free rows when paid exist, falls back otherwise", () => {
+  const mk = (key, total) => ({ key, cost: { total } });
+  assert.equal(pickCheapest([mk("free", 0), mk("b", 5), mk("a", 2)]).key, "a");
+  assert.equal(pickCheapest([mk("free", 0)]).key, "free");
+  assert.equal(pickCheapest([]), null);
 });
 test("any period expands differentiated models only", () => {
   const vendors = [
