@@ -137,6 +137,28 @@ input[type="range"] {
   box-shadow: 0 1px 4px var(--shadow);
 }
 
+/* Sortable column headers */
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.sort-btn:hover {
+  color: var(--text);
+}
+.sort-ind {
+  min-width: 1em;
+  font-size: 10px;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

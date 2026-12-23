@@ -261,16 +261,7 @@
                             <input id="search-input" type="search" autocomplete="off"
                                 placeholder="Search models or vendors…" class="field-input search-field" />
                         </label>
-                        <label class="flex items-center gap-2 text-sm text-muted">
-                            Sort
-                            <select id="sort-by" class="field-input sort-select cursor-pointer">
-                                <option value="total-asc">Total cost · low to high</option>
-                                <option value="total-desc">Total cost · high to low</option>
-                                <option value="input-asc">Input rate · low to high</option>
-                                <option value="output-asc">Output rate · low to high</option>
-                                <option value="name">Name · A–Z</option>
-                            </select>
-                        </label>
+                        <p class="text-xs text-muted">Tip: click a column header to sort by it.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
                         <div id="vendor-filter" class="chips" role="group" aria-label="Filter by vendor"></div>
@@ -302,11 +293,11 @@
                                 <tr class="bg-surface text-left text-[11px] uppercase tracking-[0.12em] text-muted">
                                     <th class="px-2 py-3 font-semibold sm:px-4"><span class="sr-only">Compare</span>
                                     </th>
-                                    <th class="px-2 py-3 font-semibold sm:px-4">Model</th>
-                                    <th class="px-2 py-3 text-right font-semibold sm:px-4">Input / 1M</th>
-                                    <th class="px-2 py-3 text-right font-semibold sm:px-4">Cached / 1M</th>
-                                    <th class="px-2 py-3 text-right font-semibold sm:px-4">Output / 1M</th>
-                                    <th class="px-2 py-3 text-right font-semibold sm:px-4">Total cost</th>
+                                    <th class="px-2 py-3 font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="name">Model <span class="sort-ind"></span></button></th>
+                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="input">Input / 1M <span class="sort-ind"></span></button></th>
+                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="cached">Cached / 1M <span class="sort-ind"></span></button></th>
+                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="none"><button type="button" class="sort-btn" data-sort-base="output">Output / 1M <span class="sort-ind"></span></button></th>
+                                    <th class="px-2 py-3 text-right font-semibold sm:px-4" aria-sort="ascending"><button type="button" class="sort-btn" data-sort-base="total">Total cost <span class="sort-ind">↑</span></button></th>
                                     <th class="px-2 py-3 text-right font-semibold sm:px-4">vs cheapest</th>
                                 </tr>
                             </thead>

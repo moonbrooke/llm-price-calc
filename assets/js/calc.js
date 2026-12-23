@@ -209,24 +209,24 @@ export function comparisonToText(pinned, usage) {
   return lines.join("\n");
 }
 
-export function sortResults(results, sortKey) {
+export function sortResults(results, sortKey = "total-asc") {
   const sorted = [...results];
-  switch (sortKey) {
-    case "total-desc":
-      sorted.sort((a, b) => b.cost.total - a.cost.total);
-      break;
-    case "input-asc":
-      sorted.sort((a, b) => a.rates.inputPer1M - b.rates.inputPer1M);
-      break;
-    case "output-asc":
-      sorted.sort((a, b) => a.rates.outputPer1M - b.rates.outputPer1M);
-      break;
-    case "name":
-      sorted.sort((a, b) => a.model.name.localeCompare(b.model.name));
-      break;
-    case "total-asc":
-    default:
-      sorted.sort((a, b) => a.cost.total - b.cost.total);
+  const dir = String(sortKey).endsWith("-desc") ? -1 : 1;
+  const base = String(sortKey).replace(/-(asc|desc)$/, "");
+  const numeric = {
+    total: (r) => r.cost.total,
+    input: (r) => r.rates.inputPer1M,
+    // No published cached rate = billed at the input rate, so sort by that.
+    cached: (r) => r.rates.cachedInputPer1M ?? r.rates.inputPer1M,
+    output: (r) => r.rates.outputPer1M,
+  };
+  if (base === "name") {
+    sorted.sort((a, b) => dir * a.model.name.localeCompare(b.model.name));
+  } else if (numeric[base]) {
+    const get = numeric[base];
+    sorted.sort((a, b) => dir * (get(a) - get(b)));
+  } else {
+    sorted.sort((a, b) => a.cost.total - b.cost.total);
   }
   return sorted;
 }

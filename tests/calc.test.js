@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText } from "../assets/js/calc.js";
+import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText, sortResults } from "../assets/js/calc.js";
 
 const wrapSchedule = { days: [1], rangesUtc: [{ start: "22:00", end: "02:00" }] }; // Mon only
 
@@ -32,6 +32,15 @@ test("pickCheapest ignores free rows when paid exist, falls back otherwise", () 
   assert.equal(pickCheapest([mk("free", 0), mk("b", 5), mk("a", 2)]).key, "a");
   assert.equal(pickCheapest([mk("free", 0)]).key, "free");
   assert.equal(pickCheapest([]), null);
+});
+test("sortResults handles asc/desc, cached (null falls back to input) and name", () => {
+  const mk = (name, input, cached, output, total) => ({ model: { name }, rates: { inputPer1M: input, cachedInputPer1M: cached, outputPer1M: output }, cost: { total } });
+  const rows = [mk("B", 2, null, 5, 9), mk("A", 1, 0.5, 9, 3), mk("C", 3, 0.1, 1, 6)];
+  assert.deepEqual(sortResults(rows, "total-asc").map((r) => r.model.name), ["A", "C", "B"]);
+  assert.deepEqual(sortResults(rows, "total-desc").map((r) => r.model.name), ["B", "C", "A"]);
+  assert.deepEqual(sortResults(rows, "cached-asc").map((r) => r.model.name), ["C", "A", "B"]); // B cached sorts as input=2
+  assert.deepEqual(sortResults(rows, "name-desc").map((r) => r.model.name), ["C", "B", "A"]);
+  assert.deepEqual(sortResults(rows, "bogus").map((r) => r.model.name), ["A", "C", "B"]); // falls back to total asc
 });
 const exportFixture = [{
   model: { name: 'Model, "Pro"', contextWindow: 128000 },

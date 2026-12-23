@@ -57,7 +57,20 @@ const PRESETS = {
 };
 
 const PERIODS = new Set(["auto", "any", "peak", "offPeak"]);
-const SORTS = new Set(["total-asc", "total-desc", "input-asc", "output-asc", "name"]);
+const SORT_COLUMNS = {
+  name: { asc: "name", desc: "name-desc" },
+  input: { asc: "input-asc", desc: "input-desc" },
+  cached: { asc: "cached-asc", desc: "cached-desc" },
+  output: { asc: "output-asc", desc: "output-desc" },
+  total: { asc: "total-asc", desc: "total-desc" },
+};
+const SORTS = new Set(Object.values(SORT_COLUMNS).flatMap((c) => [c.asc, c.desc]));
+function sortBaseOf(sortKey) {
+  for (const [base, keys] of Object.entries(SORT_COLUMNS)) {
+    if (sortKey === keys.asc || sortKey === keys.desc) return base;
+  }
+  return "total";
+}
 
 let vendors = [];
 // Last rendered results, kept for CSV/summary export handlers.
@@ -281,7 +294,20 @@ function renderTray(allResults) {
     .join("");
 }
 
+function updateSortIndicators() {
+  const activeBase = sortBaseOf(state.sort);
+  const descending = state.sort === SORT_COLUMNS[activeBase].desc;
+  document.querySelectorAll("[data-sort-base]").forEach((button) => {
+    const base = button.dataset.sortBase;
+    const ind = button.querySelector(".sort-ind");
+    if (ind) ind.textContent = base === activeBase ? (descending ? "↓" : "↑") : "";
+    const th = button.closest("th");
+    if (th) th.setAttribute("aria-sort", base === activeBase ? (descending ? "descending" : "ascending") : "none");
+  });
+}
+
 function renderTable() {
+  updateSortIndicators();
   const usage = readUsage();
   const allResults = buildResults(vendors, usage, state.period);
   // $0 rows are free-trial endpoints (e.g. NVIDIA NIM), not production
@@ -495,7 +521,6 @@ function applyStateToForm() {
   els.requestsInput.value = state.requests;
   els.cachedTokens.value = state.cachedTokens;
   els.hitRateNumber.value = state.hitRate;
-  els.sortBy.value = state.sort;
   els.searchInput.value = state.search;
   els.pinnedOnly.checked = state.pinnedOnly;
   els.hideOlderModels.checked = state.hideOlderModels;
@@ -562,8 +587,14 @@ function bindEvents() {
     renderTable();
   });
 
-  els.sortBy.addEventListener("change", () => {
-    state.sort = els.sortBy.value;
+  // Column-header sorting: click a header to sort ascending, click again for descending.
+  els.resultsBody.closest("table")?.querySelector("thead")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-sort-base]");
+    if (!button) return;
+    const base = button.dataset.sortBase;
+    const keys = SORT_COLUMNS[base];
+    if (!keys) return;
+    state.sort = sortBaseOf(state.sort) === base && state.sort !== keys.desc ? keys.desc : keys.asc;
     renderTable();
   });
 
@@ -672,7 +703,6 @@ async function init() {
     cheapestPerRequest: "cheapest-per-request",
     searchInput: "search-input",
     vendorFilter: "vendor-filter",
-    sortBy: "sort-by",
     hideOlderModels: "hide-older-models",
     pinnedOnly: "pinned-only",
     resultCount: "result-count",
