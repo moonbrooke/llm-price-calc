@@ -77,7 +77,7 @@ test("resultsToCSV quotes commas/quotes and blanks null cached rate", () => {
 });
 test("comparisonToText summarises usage and costs", () => {
   const text = comparisonToText(exportFixture, { inputPerRequest: 1000, cachedPerRequest: 100, outputPerRequest: 50 });
-  assert.ok(text.includes('Model, "Pro" (Acme): $0.123456 per request'));
+  assert.ok(text.includes('Model, "Pro" (Acme): $0.123456 (input'));
   assert.ok(text.includes("1000 input tokens"));
   assert.equal(comparisonToText([], null), "");
 });

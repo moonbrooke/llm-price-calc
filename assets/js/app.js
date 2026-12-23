@@ -52,6 +52,11 @@ const state = {
   pinned: new Set(), // keys: "vendorId/modelId"
 };
 
+// Tracks whether custom rates were defined at the last render, so the
+// Custom model is auto-pinned only on the undefined -> defined transition
+// (a manual unpin while rates stay defined is respected).
+let wasCustomDefined = false;
+
 const PERIODS = new Set(["auto", "any", "peak", "offPeak"]);
 const SORT_COLUMNS = {
   name: { asc: "name", desc: "name-desc" },
@@ -331,7 +336,11 @@ function renderTable() {
   const usage = readUsage();
   const allResults = buildResults(vendors, usage, state.period);
   const custom = customResult(readCustomRates(), usage);
-  if (custom) allResults.push(custom);
+  if (custom) {
+    if (!wasCustomDefined) state.pinned.add(custom.key);
+    allResults.push(custom);
+  }
+  wasCustomDefined = Boolean(custom);
   // $0 rows are free-trial endpoints (e.g. NVIDIA NIM), not production
   // prices, so "cheapest" (badge / vs-cheapest column) ignores them when
   // paid models exist.
