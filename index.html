@@ -8,6 +8,8 @@
     <meta name="description"
         content="Estimate and compare LLM API costs by input, output and cached tokens, including peak/off-peak pricing. Data lives in per-vendor JSON files." />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <!-- Prebuilt Tailwind (npm run build:css); committed so deploys need no build step. -->
+    <link rel="stylesheet" href="assets/css/tailwind.css" />
     <link rel="stylesheet" href="assets/css/style.css" />
 
     <!-- Resolve the theme before first paint (stored choice, else OS, else dark). -->
@@ -22,20 +24,6 @@
         })();
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
-    <style type="text/tailwindcss">
-        @custom-variant dark (&:where(.dark, .dark *));
-    @theme inline {
-      --color-bg: var(--bg);
-      --color-surface: var(--bg-secondary);
-      --color-card: var(--card-bg);
-      --color-ink: var(--text);
-      --color-muted: var(--muted);
-      --color-line: var(--border);
-      --color-accent: var(--accent);
-      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-  </style>
 </head>
 
 <body class="flex min-h-screen flex-col bg-bg font-sans text-ink antialiased">

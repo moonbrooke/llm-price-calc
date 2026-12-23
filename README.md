@@ -16,6 +16,15 @@ npm run serve          # npx serve . — http://localhost:3000
 # python3 -m http.server 8000
 ```
 
+Tailwind is prebuilt into `assets/css/tailwind.css` (committed, so deploys
+need no build step). After adding/changing utility classes in `index.html`
+or the JS templates, regenerate it with:
+
+```sh
+npm install
+npm run build:css
+```
+
 ## Deploy
 
 There is no build step: the repository root *is* the site.
@@ -38,9 +47,11 @@ Direct upload also works: drag the repo contents into "Upload assets".
 ## Project structure
 
 ```
-index.html                  page markup + Tailwind v4 browser theme
+index.html                  page markup (linked against prebuilt Tailwind CSS)
 404.html                    not-found page (GitHub/Cloudflare Pages)
 assets/
+  css/tailwind.input.css    Tailwind v4 entry (theme tokens, dark variant)
+  css/tailwind.css          built output — regenerate with `npm run build:css`
   css/style.css             palette tokens + native-control/component styles
   favicon.svg
   js/
