@@ -197,6 +197,34 @@ export function comparisonToText(pinned, usage) {
   return lines.join("\n");
 }
 
+/**
+ * Build a result row for user-entered custom rates (USD per 1M tokens).
+ * Returns null until at least an input or output rate is present.
+ * A missing cached rate (null) is billed at the input rate, matching
+ * models with no published cached rate.
+ */
+export function customResult(rates, usage) {
+  const clean = (v) => (Number.isFinite(v) && v >= 0 ? v : null);
+  const inputPer1M = clean(rates?.inputPer1M);
+  const outputPer1M = clean(rates?.outputPer1M);
+  if (inputPer1M == null && outputPer1M == null) return null;
+  const normalized = {
+    inputPer1M: inputPer1M ?? 0,
+    cachedInputPer1M: clean(rates?.cachedInputPer1M),
+    outputPer1M: outputPer1M ?? 0,
+  };
+  return {
+    key: "custom/custom",
+    vendor: { id: "custom", name: "Custom" },
+    model: { id: "custom", name: "Custom model" },
+    rates: normalized,
+    periodUsed: "standard",
+    periodLabel: PERIOD_LABELS.standard,
+    differentiated: false,
+    cost: calculateCost(normalized, usage),
+  };
+}
+
 export function sortResults(results, sortKey = "total-asc") {
   const sorted = [...results];
   const dir = String(sortKey).endsWith("-desc") ? -1 : 1;

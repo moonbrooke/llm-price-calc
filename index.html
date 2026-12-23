@@ -187,6 +187,40 @@
                         <p id="period-hint" class="mt-2 text-xs leading-relaxed text-muted"></p>
                     </fieldset>
 
+                    <fieldset>
+                        <legend class="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">Custom
+                            costs <span class="font-normal normal-case">(USD / 1M tokens)</span>
+                        </legend>
+                        <div class="space-y-3">
+                            <div>
+                                <label for="custom-input-price"
+                                    class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                                    Input
+                                </label>
+                                <input id="custom-input-price" class="field-input tabular-nums" type="text"
+                                    inputmode="decimal" autocomplete="off" placeholder="e.g. 1.50" />
+                            </div>
+                            <div>
+                                <label for="custom-cached-price"
+                                    class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                                    Cached input
+                                </label>
+                                <input id="custom-cached-price" class="field-input tabular-nums" type="text"
+                                    inputmode="decimal" autocomplete="off" placeholder="e.g. 0.15 (blank = input rate)" />
+                            </div>
+                            <div>
+                                <label for="custom-output-price"
+                                    class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                                    Output
+                                </label>
+                                <input id="custom-output-price" class="field-input tabular-nums" type="text"
+                                    inputmode="decimal" autocomplete="off" placeholder="e.g. 7.50" />
+                            </div>
+                        </div>
+                        <p class="mt-1.5 text-xs text-muted">Enter any rate to add a “Custom model” row priced for
+                            this usage. Leave all blank to hide it.</p>
+                    </fieldset>
+
                     <div class="rounded-lg border border-line bg-surface p-4" aria-live="polite">
                         <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Cheapest for this
                             usage</p>

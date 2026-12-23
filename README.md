@@ -132,6 +132,9 @@ the source before budgeting.
 
 - **Inputs:** input/output tokens per request (accepts `200k`, `1.5M`, …)
   and cached input as tokens or hit-rate %. All costs are per request.
+- **Custom costs:** enter your own USD-per-1M input/cached/output rates
+  (under “Pricing period”) to add a priced “Custom model” row to the
+  comparison; a blank cached rate is billed at the input rate.
 - **Compare:** all models priced for the same usage in one sortable table
   (click a column header to sort; search + multi-select vendor filter);
   tick rows to pin models into a side-by-side comparison tray with cost

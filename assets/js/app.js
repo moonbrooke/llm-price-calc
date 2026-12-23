@@ -8,6 +8,7 @@ import { loadPricingData } from "./data.js";
 import {
   buildResults,
   comparisonToText,
+  customResult,
   getEffectiveUsage,
   hasDifferentiatedPricing,
   isPeakNow,
@@ -36,6 +37,9 @@ const DEFAULTS = {
   cachedTokens: 10000,
   hitRate: 50, // percent, used in "rate" mode
   period: "any", // "auto" | "any" | "peak" | "offPeak"
+  customInputPer1M: null, // user-entered custom rates (USD/1M); null = blank
+  customCachedPer1M: null,
+  customOutputPer1M: null,
   sort: "total-asc",
   hideOlderModels: true, // previous-generation models ("older": true in data) hidden from the table
 };
@@ -117,6 +121,9 @@ function syncURLState() {
     if (state.cacheMode === "tokens") setNum("cached", state.cachedTokens, DEFAULTS.cachedTokens);
     else setNum("hitRate", Math.round(state.hitRate * 10) / 10, DEFAULTS.hitRate);
     if (state.period !== DEFAULTS.period) p.set("period", state.period);
+    setNum("customInput", state.customInputPer1M, DEFAULTS.customInputPer1M);
+    setNum("customCached", state.customCachedPer1M, DEFAULTS.customCachedPer1M);
+    setNum("customOutput", state.customOutputPer1M, DEFAULTS.customOutputPer1M);
     if (state.sort !== DEFAULTS.sort) p.set("sort", state.sort);
     if (state.hideOlderModels !== DEFAULTS.hideOlderModels) p.set("hideOlder", state.hideOlderModels ? "1" : "0");
     if (state.vendorIds.size) p.set("vendors", [...state.vendorIds].join(","));
@@ -147,6 +154,9 @@ function applyURLState() {
   num("input", "inputTokens");
   num("output", "outputTokens");
   num("cached", "cachedTokens");
+  num("customInput", "customInputPer1M");
+  num("customCached", "customCachedPer1M");
+  num("customOutput", "customOutputPer1M");
   if (params.has("hitRate")) {
     const v = parseCount(params.get("hitRate"));
     if (Number.isFinite(v)) { state.hitRate = Math.min(100, Math.max(0, v)); applied = true; }
@@ -198,6 +208,23 @@ function readUsage() {
     cachedTokens: state.cachedTokens,
     outputTokens: state.outputTokens,
   });
+}
+
+function readCustomRates() {
+  const parseRate = (el) => {
+    const text = String(el?.value ?? "").trim();
+    if (!text) return null;
+    const n = Number(text);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  };
+  state.customInputPer1M = parseRate(els.customInputPrice);
+  state.customCachedPer1M = parseRate(els.customCachedPrice);
+  state.customOutputPer1M = parseRate(els.customOutputPrice);
+  return {
+    inputPer1M: state.customInputPer1M,
+    cachedInputPer1M: state.customCachedPer1M,
+    outputPer1M: state.customOutputPer1M,
+  };
 }
 
 function setSegmented(container, value) {
@@ -303,6 +330,8 @@ function renderTable() {
   updateSortIndicators();
   const usage = readUsage();
   const allResults = buildResults(vendors, usage, state.period);
+  const custom = customResult(readCustomRates(), usage);
+  if (custom) allResults.push(custom);
   // $0 rows are free-trial endpoints (e.g. NVIDIA NIM), not production
   // prices, so the "cheapest" headline ignores them when paid models exist.
   const cheapest = pickCheapest(allResults);
@@ -519,6 +548,9 @@ function applyStateToForm() {
   els.outputTokens.value = state.outputTokens;
   els.cachedTokens.value = state.cachedTokens;
   els.hitRateNumber.value = state.hitRate;
+  els.customInputPrice.value = state.customInputPer1M ?? "";
+  els.customCachedPrice.value = state.customCachedPer1M ?? "";
+  els.customOutputPrice.value = state.customOutputPer1M ?? "";
   els.searchInput.value = state.search;
   els.pinnedOnly.checked = state.pinnedOnly;
   els.hideOlderModels.checked = state.hideOlderModels;
@@ -541,7 +573,7 @@ function bindEvents() {
     window.open(link.href, "_blank", "noopener");
   });
 
-  for (const el of [els.inputTokens, els.outputTokens, els.cachedTokens]) {
+  for (const el of [els.inputTokens, els.outputTokens, els.cachedTokens, els.customInputPrice, els.customCachedPrice, els.customOutputPrice]) {
     el.addEventListener("input", () => {
       syncCacheFields();
       renderTable();
@@ -684,6 +716,9 @@ async function init() {
     exportCsv: "export-csv",
     copyCsv: "copy-csv",
     copySummary: "copy-summary",
+    customInputPrice: "custom-input-price",
+    customCachedPrice: "custom-cached-price",
+    customOutputPrice: "custom-output-price",
     cheapestModel: "cheapest-model",
     cheapestTotal: "cheapest-total",
     cheapestPerRequest: "cheapest-per-request",

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText, sortResults, calculateCost } from "../assets/js/calc.js";
+import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText, sortResults, calculateCost, customResult } from "../assets/js/calc.js";
 
 const wrapSchedule = { days: [1], rangesUtc: [{ start: "22:00", end: "02:00" }] }; // Mon only
 
@@ -34,6 +34,18 @@ test("calculateCost prices one request (no volume multiplier)", () => {
   assert.ok(Math.abs(cost.cached - 0.1) < 1e-12);
   assert.equal(cost.output, 1);
   assert.ok(Math.abs(cost.total - 2.1) < 1e-12);
+});
+test("customResult is null until an input/output rate exists, then prices like a model", () => {
+  const usage = getEffectiveUsage({ inputTokens: 1000000, cachedTokens: 500000, outputTokens: 100000 });
+  assert.equal(customResult({ inputPer1M: null, cachedInputPer1M: 0.1, outputPer1M: null }, usage), null);
+  assert.equal(customResult({}, usage), null);
+  const r = customResult({ inputPer1M: 2, cachedInputPer1M: null, outputPer1M: 10 }, usage);
+  assert.equal(r.key, "custom/custom");
+  assert.equal(r.rates.cachedInputPer1M, null);
+  // Blank cached rate bills at input rate: 500k×$2 + 500k×$2 + 100k×$10 per 1M.
+  assert.equal(r.cost.total, 3);
+  const explicit = customResult({ inputPer1M: 2, cachedInputPer1M: 0.2, outputPer1M: 10 }, usage);
+  assert.ok(Math.abs(explicit.cost.total - 2.1) < 1e-12);
 });
 test("pickCheapest ignores free rows when paid exist, falls back otherwise", () => {
   const mk = (key, total) => ({ key, cost: { total } });
