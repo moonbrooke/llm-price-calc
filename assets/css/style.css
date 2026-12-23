@@ -159,6 +159,26 @@ input[type="range"] {
   font-size: 10px;
 }
 
+/* Pagination buttons */
+.pg-btn {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.pg-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.pg-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

@@ -225,6 +225,16 @@ export function customResult(rates, usage) {
   };
 }
 
+/** Slice one page out of a result list, clamping the page into range. */
+export function paginate(results, page = 1, perPage = 20) {
+  const totalItems = results?.length ?? 0;
+  const size = Number.isFinite(perPage) && perPage > 0 ? Math.floor(perPage) : 20;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const current = Number.isFinite(page) ? Math.min(totalPages, Math.max(1, Math.floor(page))) : 1;
+  const start = (current - 1) * size;
+  return { items: (results ?? []).slice(start, start + size), page: current, totalPages, totalItems, perPage: size };
+}
+
 export function sortResults(results, sortKey = "total-asc") {
   const sorted = [...results];
   const dir = String(sortKey).endsWith("-desc") ? -1 : 1;

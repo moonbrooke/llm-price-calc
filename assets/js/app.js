@@ -12,6 +12,7 @@ import {
   getEffectiveUsage,
   hasDifferentiatedPricing,
   isPeakNow,
+  paginate,
   pickCheapest,
   resultsToCSV,
   sortResults,
@@ -50,7 +51,10 @@ const state = {
   vendorIds: new Set(), // selected vendors; empty = all vendors
   pinnedOnly: false,
   pinned: new Set(), // keys: "vendorId/modelId"
+  page: 1, // results pagination (1-based)
 };
+
+const PAGE_SIZE = 20;
 
 // Tracks whether custom rates were defined at the last render, so the
 // Custom model is auto-pinned only on the undefined -> defined transition
@@ -134,6 +138,7 @@ function syncURLState() {
     if (state.vendorIds.size) p.set("vendors", [...state.vendorIds].join(","));
     if (state.search.trim()) p.set("q", state.search.trim());
     if (state.pinnedOnly) p.set("pinnedOnly", "1");
+    if (state.page > 1) p.set("page", String(state.page));
     if (state.pinned.size) p.set("pinned", [...state.pinned].join(","));
     const qs = p.toString();
     history.replaceState(null, "", qs ? `${location.pathname}?${qs}` : location.pathname);
@@ -178,6 +183,10 @@ function applyURLState() {
   }
   if (params.get("q")) { state.search = params.get("q"); applied = true; }
   if (params.get("pinnedOnly") === "1") { state.pinnedOnly = true; applied = true; }
+  if (params.has("page")) {
+    const v = parseInt(params.get("page"), 10);
+    if (Number.isFinite(v) && v >= 1) { state.page = v; applied = true; }
+  }
   if (params.get("pinned")) {
     state.pinned = new Set(params.get("pinned").split(",").map((s) => s.trim()).filter(Boolean));
     applied = true;
@@ -364,18 +373,21 @@ function renderTable() {
   lastAllResults = allResults;
   lastUsage = usage;
 
+  const paging = paginate(sorted, state.page, PAGE_SIZE);
+  state.page = paging.page; // keep clamped page in sync (also reflected in URL)
+
   // In "any" period, differentiated models appear once per variant, so
   // rows can exceed the distinct model count — say both when they differ.
   const distinctModels = new Set(allResults.map((r) => `${r.vendor.id}/${r.model.id}`)).size;
   els.resultCount.textContent =
     allResults.length !== distinctModels
-      ? `Showing ${sorted.length} of ${allResults.length} rows · ${distinctModels} models · USD`
-      : `Showing ${sorted.length} of ${allResults.length} models · USD`;
+      ? `Showing ${paging.items.length} of ${sorted.length} rows · ${distinctModels} models · USD`
+      : `Showing ${paging.items.length} of ${sorted.length} models · USD`;
 
   if (sorted.length === 0) {
     els.resultsBody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters.</td></tr>`;
   } else {
-    els.resultsBody.innerHTML = sorted
+    els.resultsBody.innerHTML = paging.items
       .map((r) => {
         const isCheapest = cheapest && r.key === cheapest.key;
         return `
@@ -424,8 +436,25 @@ function renderTable() {
   els.cacheWarning.style.display = usage.cachedExceedsInput ? "" : "none";
 
   els.periodHint.textContent = periodHintText();
+  renderPagination(paging);
   renderTray(allResults);
   saveState();
+}
+
+function renderPagination(paging) {
+  if (!els.pagination) return;
+  if (paging.totalPages <= 1) {
+    els.pagination.innerHTML = "";
+    return;
+  }
+  const numbers = Array.from({ length: paging.totalPages }, (_, i) => i + 1)
+    .map((n) => `<button type="button" data-page="${n}" data-active="${n === paging.page}" aria-current="${n === paging.page ? "page" : "false"}" aria-label="Page ${n}">${n}</button>`)
+    .join("");
+  els.pagination.innerHTML = `
+    <button type="button" data-page="${paging.page - 1}" ${paging.page <= 1 ? "disabled" : ""} class="pg-btn">Previous</button>
+    <span class="chips">${numbers}</span>
+    <span class="text-xs text-muted tabular-nums">Page ${paging.page} of ${paging.totalPages}</span>
+    <button type="button" data-page="${paging.page + 1}" ${paging.page >= paging.totalPages ? "disabled" : ""} class="pg-btn">Next</button>`;
 }
 
 function rateRows(vendorFile) {
@@ -601,12 +630,14 @@ function bindEvents() {
     const button = event.target.closest("[data-value]");
     if (!button) return;
     state.period = button.dataset.value;
+    state.page = 1;
     setSegmented(els.periodMode, state.period);
     renderTable();
   });
 
   els.searchInput.addEventListener("input", () => {
     state.search = els.searchInput.value;
+    state.page = 1;
     renderTable();
   });
 
@@ -614,6 +645,7 @@ function bindEvents() {
     const button = event.target.closest("[data-value]");
     if (!button) return;
     toggleVendor(button.dataset.value);
+    state.page = 1;
     renderTable();
   });
 
@@ -625,16 +657,19 @@ function bindEvents() {
     const keys = SORT_COLUMNS[base];
     if (!keys) return;
     state.sort = sortBaseOf(state.sort) === base && state.sort !== keys.desc ? keys.desc : keys.asc;
+    state.page = 1;
     renderTable();
   });
 
   els.hideOlderModels.addEventListener("change", () => {
     state.hideOlderModels = els.hideOlderModels.checked;
+    state.page = 1;
     renderTable();
   });
 
   els.pinnedOnly.addEventListener("change", () => {
     state.pinnedOnly = els.pinnedOnly.checked;
+    state.page = 1;
     renderTable();
   });
 
@@ -660,8 +695,19 @@ function bindEvents() {
 
   els.resetUsage.addEventListener("click", () => {
     Object.assign(state, DEFAULTS);
+    state.page = 1;
     applyStateToForm();
     renderTable();
+  });
+
+  els.pagination?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-page]");
+    if (!button || button.disabled) return;
+    const page = parseInt(button.dataset.page, 10);
+    if (!Number.isFinite(page) || page < 1) return;
+    state.page = page;
+    renderTable();
+    document.getElementById("results-table-wrap")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   els.copyLink?.addEventListener("click", () => copyToClipboard(els.copyLink, location.href, "Link copied"));
@@ -725,6 +771,7 @@ async function init() {
     hideOlderModels: "hide-older-models",
     pinnedOnly: "pinned-only",
     resultCount: "result-count",
+    pagination: "pagination",
     resultsBody: "results-body",
     compareGrid: "compare-grid",
     compareEmpty: "compare-empty",

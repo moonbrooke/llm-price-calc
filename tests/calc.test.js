@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText, sortResults, calculateCost, customResult } from "../assets/js/calc.js";
+import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText, sortResults, calculateCost, customResult, paginate } from "../assets/js/calc.js";
 
 const wrapSchedule = { days: [1], rangesUtc: [{ start: "22:00", end: "02:00" }] }; // Mon only
 
@@ -52,6 +52,17 @@ test("pickCheapest ignores free rows when paid exist, falls back otherwise", () 
   assert.equal(pickCheapest([mk("free", 0), mk("b", 5), mk("a", 2)]).key, "a");
   assert.equal(pickCheapest([mk("free", 0)]).key, "free");
   assert.equal(pickCheapest([]), null);
+});
+test("paginate slices 20 per page and clamps out-of-range pages", () => {
+  const rows = Array.from({ length: 47 }, (_, i) => i);
+  const p1 = paginate(rows, 1);
+  assert.equal(p1.items.length, 20);
+  assert.equal(p1.totalPages, 3);
+  assert.equal(p1.page, 1);
+  assert.deepEqual(paginate(rows, 3).items, [40, 41, 42, 43, 44, 45, 46]);
+  assert.equal(paginate(rows, 99).page, 3);
+  assert.equal(paginate(rows, 0).page, 1);
+  assert.deepEqual(paginate([], 5), { items: [], page: 1, totalPages: 1, totalItems: 0, perPage: 20 });
 });
 test("sortResults handles asc/desc, cached (null falls back to input) and name", () => {
   const mk = (name, input, cached, output, total) => ({ model: { name }, rates: { inputPer1M: input, cachedInputPer1M: cached, outputPer1M: output }, cost: { total } });

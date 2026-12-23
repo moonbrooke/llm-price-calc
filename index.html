@@ -293,7 +293,7 @@
                 </div>
 
                 <!-- Results table -->
-                <div class="overflow-hidden rounded-lg border border-line bg-card">
+                <div id="results-table-wrap" class="scroll-mt-24 overflow-hidden rounded-lg border border-line bg-card">
                     <div class="overflow-x-auto">
                         <table class="w-full min-w-[640px] table-fixed text-sm">
                             <colgroup>
@@ -336,7 +336,10 @@
                         </table>
                     </div>
                 </div>
-                <p id="result-count" class="text-xs text-muted tabular-nums" aria-live="polite"></p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p id="result-count" class="text-xs text-muted tabular-nums" aria-live="polite"></p>
+                    <nav id="pagination" class="flex flex-wrap items-center gap-2" aria-label="Results pages"></nav>
+                </div>
             </section>
         </div>
 
