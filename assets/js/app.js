@@ -333,17 +333,9 @@ function renderTable() {
   const custom = customResult(readCustomRates(), usage);
   if (custom) allResults.push(custom);
   // $0 rows are free-trial endpoints (e.g. NVIDIA NIM), not production
-  // prices, so the "cheapest" headline ignores them when paid models exist.
+  // prices, so "cheapest" (badge / vs-cheapest column) ignores them when
+  // paid models exist.
   const cheapest = pickCheapest(allResults);
-
-  // Cheapest summary (always over ALL models, ignores filters).
-  if (cheapest) {
-    els.cheapestModel.textContent = cheapest.model.name;
-    els.cheapestTotal.textContent = formatUSD(cheapest.cost.total);
-    els.cheapestPerRequest.textContent = `per request · ${cheapest.vendor.name}${
-      cheapest.differentiated ? ` · ${cheapest.periodLabel.replace(" rates", "")}` : ""
-    }`;
-  }
 
   const query = state.search.trim().toLowerCase();
   const filtered = allResults.filter((r) => {
@@ -719,9 +711,6 @@ async function init() {
     customInputPrice: "custom-input-price",
     customCachedPrice: "custom-cached-price",
     customOutputPrice: "custom-output-price",
-    cheapestModel: "cheapest-model",
-    cheapestTotal: "cheapest-total",
-    cheapestPerRequest: "cheapest-per-request",
     searchInput: "search-input",
     vendorFilter: "vendor-filter",
     hideOlderModels: "hide-older-models",
