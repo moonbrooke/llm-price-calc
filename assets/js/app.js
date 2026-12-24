@@ -307,7 +307,10 @@ function renderTray(allResults) {
           <button type="button" class="text-muted hover:text-ink" data-unpin="${escapeHTML(r.key)}"
             aria-label="Remove ${escapeHTML(r.model.name)} from comparison">✕</button>
         </div>
-        <p class="mt-3 text-xl font-semibold tabular-nums">${formatUSD(r.cost.total)}</p>
+        <div class="mt-3 flex items-center gap-2">
+          <p class="text-xl font-semibold tabular-nums">${formatUSD(r.cost.total)}</p>
+          ${cheapest && r.key === cheapest.key ? `<span class="badge-solid">Cheapest</span>` : ""}
+        </div>
         <p class="text-xs text-muted">usage cost</p>
         <dl class="mt-3 space-y-1 border-t border-line pt-3 text-xs">
           <div class="flex justify-between"><dt class="text-muted">Input</dt><dd class="tabular-nums">${formatUSD(r.cost.input)}</dd></div>
