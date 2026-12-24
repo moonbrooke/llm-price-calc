@@ -313,6 +313,7 @@ function renderTray(allResults) {
           <div class="flex justify-between"><dt class="text-muted">Input</dt><dd class="tabular-nums">${formatUSD(r.cost.input)}</dd></div>
           <div class="flex justify-between"><dt class="text-muted">Cached input</dt><dd class="tabular-nums">${formatUSD(r.cost.cached)}</dd></div>
           <div class="flex justify-between"><dt class="text-muted">Output</dt><dd class="tabular-nums">${formatUSD(r.cost.output)}</dd></div>
+          <div class="flex justify-between"><dt class="text-muted">AA Intelligence Index</dt><dd class="tabular-nums">${r.model.intelligenceIndex == null ? `<span class="text-muted">N/A</span>` : r.model.intelligenceIndex}</dd></div>
         </dl>
         ${
           cheapest && cheapest.cost.total > 0 && r.key !== cheapest.key
