@@ -407,14 +407,14 @@ function renderTable() {
               r.model.contextWindow ? ` · ${formatContextWindow(r.model.contextWindow)} context` : ""
             }</p>
           </td>
-          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums">${r.model.intelligenceIndex == null ? `<span class="text-muted">N/A</span>` : r.model.intelligenceIndex}</td>
-          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums">${formatUnitPrice(r.rates.inputPer1M)}</td>
-          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums"
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center tabular-nums">${r.model.intelligenceIndex == null ? `<span class="text-muted">-</span>` : r.model.intelligenceIndex}</td>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center tabular-nums">${formatUnitPrice(r.rates.inputPer1M)}</td>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center tabular-nums"
               title="${r.rates.cachedInputPer1M == null ? "No published cached rate — billed at the input rate" : "Cached-input (cache hit) rate"}">
             ${formatUnitPrice(r.rates.cachedInputPer1M)}
           </td>
-          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums">${formatUnitPrice(r.rates.outputPer1M)}</td>
-          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right">
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center tabular-nums">${formatUnitPrice(r.rates.outputPer1M)}</td>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center">
             <span class="font-semibold tabular-nums">${formatUSD(r.cost.total)}</span>
           </td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right">
