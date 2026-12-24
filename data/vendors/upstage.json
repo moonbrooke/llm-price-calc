@@ -1,0 +1,61 @@
+{
+  "vendor": {
+    "id": "upstage",
+    "name": "Upstage",
+    "sourceUrl": "https://www.upstage.ai/pricing/api",
+    "asOf": "2026-12-24"
+  },
+  "models": [
+    {
+      "id": "solar-pro-4",
+      "name": "Solar Pro 4",
+      "intelligenceIndex": null,
+      "contextWindow": 512000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.06, "outputPer1M": 1.2 }
+      },
+      "notes": "List price (excl. 10% VAT); active promotional pricing ($0.15 / $0.03 cached / $0.60) is not used here."
+    },
+    {
+      "id": "solar-pro-4-contributor",
+      "name": "Solar Pro 4 (Contributor)",
+      "intelligenceIndex": null,
+      "contextWindow": 512000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.09, "cachedInputPer1M": 0.018, "outputPer1M": 0.36 }
+      },
+      "notes": "Same model as Solar Pro 4 at a standing 70% off list, in exchange for Upstage storing requests and responses for training; an organization owner must opt in. Promotional discounts are not applied on top."
+    },
+    {
+      "id": "solar-mini-4-5",
+      "name": "Solar Mini 4.5",
+      "intelligenceIndex": 23,
+      "contextWindow": 524288,
+      "pricing": {
+        "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.01, "outputPer1M": 0.4 }
+      },
+      "notes": "List price (excl. 10% VAT); the 70%-off launch promo ($0.03 / $0.003 cached / $0.12 through Jan 6, 2027) is not used here."
+    },
+    {
+      "id": "solar-mini-4-5-contributor",
+      "name": "Solar Mini 4.5 (Contributor)",
+      "intelligenceIndex": 23,
+      "contextWindow": 524288,
+      "pricing": {
+        "standard": { "inputPer1M": 0.03, "cachedInputPer1M": 0.003, "outputPer1M": 0.12 }
+      },
+      "notes": "Same model as Solar Mini 4.5 at a standing 70% off list, in exchange for Upstage storing requests and responses for training; an organization owner must opt in. A promo contributor rate ($0.01 / $0.001 cached / $0.04) runs until Jan 18, 2027 — the standing rate is shown here."
+    },
+    {
+      "id": "solar-mini-4",
+      "name": "Solar Mini 4",
+      "intelligenceIndex": null,
+      "older": true,
+      "contextWindow": 512000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.01, "outputPer1M": 0.4 }
+      },
+      "notes": "Superseded by Solar Mini 4.5 (the solar-mini-4 alias routes there); end of service Jan 4, 2027. List price (excl. 10% VAT); current promo pricing ($0.05 / $0.005 cached / $0.20) is not used here."
+    }
+  ]
+}

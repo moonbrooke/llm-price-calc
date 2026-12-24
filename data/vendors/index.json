@@ -19,6 +19,7 @@
     "minimax.json",
     "stepfun.json",
     "nvidia.json",
-    "subquadratic.json"
+    "subquadratic.json",
+    "upstage.json"
   ]
 }
