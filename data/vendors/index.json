@@ -18,6 +18,7 @@
     "xiaomi.json",
     "minimax.json",
     "stepfun.json",
-    "nvidia.json"
+    "nvidia.json",
+    "subquadratic.json"
   ]
 }

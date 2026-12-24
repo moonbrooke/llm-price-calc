@@ -1,0 +1,31 @@
+{
+  "vendor": {
+    "id": "subquadratic",
+    "name": "Subquadratic",
+    "sourceUrl": "https://subq.ai/pricing",
+    "asOf": "2026-12-24"
+  },
+  "models": [
+    {
+      "id": "subq-savant-1-5",
+      "name": "SubQ Savant 1.5",
+      "intelligenceIndex": 38,
+      "contextWindow": 4194304,
+      "pricing": {
+        "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.01, "outputPer1M": 0.5 }
+      },
+      "notes": "Early access. List pay-as-you-go rates at any prompt length; the 50%-off promo through Dec 27, 2026 is not used here. Reasoning tokens bill as output. Image input is $0.20/1M (list) instead of the text input rate — not modeled here."
+    },
+    {
+      "id": "subq-savant-1-4",
+      "name": "SubQ Savant 1.4",
+      "older": true,
+      "intelligenceIndex": null,
+      "contextWindow": 4194304,
+      "pricing": {
+        "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.01, "outputPer1M": 0.5 }
+      },
+      "notes": "Preview; current subq-savant-latest alias. List pay-as-you-go rates at any prompt length; the 50%-off promo through Dec 27, 2026 is not used here. Reasoning tokens bill as output. Image input is $0.20/1M (list) instead of the text input rate — not modeled here."
+    }
+  ]
+}
