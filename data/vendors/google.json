@@ -3,7 +3,7 @@
     "id": "google",
     "name": "Google",
     "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "models": [
     {
@@ -43,6 +43,17 @@
         "standard": { "inputPer1M": 1.5, "cachedInputPer1M": 0.075, "outputPer1M": 7.5 }
       },
       "notes": "Standard paid tier, unified 1M-token context window (long decode up to 1M). Output price includes thinking tokens. Implicit caching only."
+    },
+    {
+      "id": "gemini-4-argon",
+      "name": "Gemini 4 Argon",
+      "intelligenceIndex": null,
+      "older": true,
+      "contextWindow": 1048576,
+      "pricing": {
+        "standard": { "inputPer1M": 4, "cachedInputPer1M": 0.2, "outputPer1M": 20 }
+      },
+      "notes": "Deprecated Dec 15, 2026: existing-project requests auto-route to Gemini 4 Carbon at Carbon rates (same $4.00 / $0.20 cached / $20.00); new projects cannot call it. Standard paid tier, unified 1M-token context window (long decode up to 1M). Output price includes thinking tokens. Implicit caching only."
     },
     {
       "id": "gemini-robotics-er-2-preview",
