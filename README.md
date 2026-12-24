@@ -91,6 +91,7 @@ or `peak`/`offPeak` rate sets, or both:
       "id": "deepseek-flash",
       "name": "DeepSeek V4.1 Flash",
       "contextWindow": 1000000,             // optional
+      "intelligenceIndex": 40,              // optional; Artificial Analysis Intelligence Index, or null (see below)
       "pricing": {
         "peak":    { "inputPer1M": 0.3,  "cachedInputPer1M": 0.006, "outputPer1M": 1.2 },
         "offPeak": { "inputPer1M": 0.15, "cachedInputPer1M": 0.003, "outputPer1M": 0.6 }
@@ -110,6 +111,13 @@ Rules the calculator follows:
   whichever rate set the model actually defines.
 - Cached tokens are a subset of input tokens and are clamped to the
   input total.
+- `intelligenceIndex` is the model's score on the
+  [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/models#intelligence)
+  — the integer score of the highest-effort variant Artificial Analysis
+  evaluated for that release (sampled 2026-12-24). Use `null` when
+  Artificial Analysis has not evaluated the model; the table shows
+  "N/A" for those, and sorting by the Intelligence Index column always
+  puts them last.
 - `"older": true` (optional, per model) marks a previous-generation model
   superseded by a newer one in the same family. The results table hides
   older models by default; untick "Hide older models" (next to "Selected

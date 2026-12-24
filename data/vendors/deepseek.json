@@ -17,6 +17,7 @@
     {
       "id": "deepseek-flash",
       "name": "DeepSeek V4.1 Flash (Latest)",
+      "intelligenceIndex": 40,
       "contextWindow": 1000000,
       "pricing": {
         "peak": { "inputPer1M": 0.3, "cachedInputPer1M": 0.006, "outputPer1M": 1.2 },
@@ -27,6 +28,7 @@
     {
       "id": "deepseek-v4-pro",
       "name": "DeepSeek V4 Pro",
+      "intelligenceIndex": null,
       "contextWindow": 1000000,
       "pricing": {
         "peak": { "inputPer1M": 1.32, "cachedInputPer1M": 0.044, "outputPer1M": 3.96 },

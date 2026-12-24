@@ -167,13 +167,13 @@ function csvCell(value) {
 
 /** Results as CSV text (header + one row per result), for export/copy. */
 export function resultsToCSV(results) {
-  const header = ["Model", "Vendor", "Period", "Context window", "Input per 1M (USD)", "Cached per 1M (USD)", "Output per 1M (USD)", "Usage cost (USD)"];
+  const header = ["Model", "Vendor", "Period", "Context window", "Input per 1M (USD)", "Cached per 1M (USD)", "Output per 1M (USD)", "Usage cost (USD)", "Intelligence Index"];
   const lines = [header.map(csvCell).join(",")];
   for (const r of results) {
     lines.push([
       r.model.name, r.vendor.name, r.differentiated ? r.periodLabel.replace(" rates", "") : "Standard",
       r.model.contextWindow ?? "", r.rates.inputPer1M, r.rates.cachedInputPer1M ?? "", r.rates.outputPer1M,
-      r.cost.total.toFixed(6),
+      r.cost.total.toFixed(6), r.model.intelligenceIndex ?? "N/A",
     ].map(csvCell).join(","));
   }
   return lines.join("\n");
@@ -248,6 +248,19 @@ export function sortResults(results, sortKey = "total-asc") {
   };
   if (base === "name") {
     sorted.sort((a, b) => dir * a.model.name.localeCompare(b.model.name));
+  } else if (base === "intelligence") {
+    // Models without an Artificial Analysis Intelligence Index (null/absent)
+    // always sort last, in both directions.
+    sorted.sort((a, b) => {
+      const av = a.model?.intelligenceIndex;
+      const bv = b.model?.intelligenceIndex;
+      const aMissing = !Number.isFinite(av);
+      const bMissing = !Number.isFinite(bv);
+      if (aMissing && bMissing) return 0;
+      if (aMissing) return 1;
+      if (bMissing) return -1;
+      return dir * (av - bv);
+    });
   } else if (numeric[base]) {
     const get = numeric[base];
     sorted.sort((a, b) => dir * (get(a) - get(b)));

@@ -9,6 +9,7 @@
     {
       "id": "mai-code-2",
       "name": "MAI Code 2",
+      "intelligenceIndex": null,
       "contextWindow": 1050000,
       "pricing": {
         "standard": { "inputPer1M": 0.5, "cachedInputPer1M": 0.025, "outputPer1M": 2.5 }
@@ -18,6 +19,7 @@
     {
       "id": "mai-code-1-1-flash",
       "name": "MAI-Code-1.1-Flash",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 256000,
       "pricing": {
@@ -28,6 +30,7 @@
     {
       "id": "mai-code-2-flash",
       "name": "MAI Code 2 Flash",
+      "intelligenceIndex": null,
       "contextWindow": 1050000,
       "pricing": {
         "standard": { "inputPer1M": 0.05, "cachedInputPer1M": 0.005, "outputPer1M": 0.25 }

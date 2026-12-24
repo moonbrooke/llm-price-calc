@@ -9,6 +9,7 @@
     {
       "id": "nova-2-pro",
       "name": "Amazon Nova 2 Pro",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 1000000,
       "pricing": {
@@ -19,6 +20,7 @@
     {
       "id": "ergo-1-0",
       "name": "Amazon Ergo 1.0",
+      "intelligenceIndex": 35,
       "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.03, "outputPer1M": 3 }
@@ -28,6 +30,7 @@
     {
       "id": "nova-pro",
       "name": "Amazon Nova Pro",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 300000,
       "pricing": {
@@ -38,6 +41,7 @@
     {
       "id": "nova-2-lite",
       "name": "Amazon Nova 2 Lite",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 1000000,
       "pricing": {
@@ -48,6 +52,7 @@
     {
       "id": "nova-2-omni",
       "name": "Amazon Nova 2 Omni",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 1000000,
       "pricing": {
@@ -58,6 +63,7 @@
     {
       "id": "nova-lite",
       "name": "Amazon Nova Lite",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 300000,
       "pricing": {
@@ -68,6 +74,7 @@
     {
       "id": "nova-micro",
       "name": "Amazon Nova Micro",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 128000,
       "pricing": {

@@ -9,6 +9,7 @@
     {
       "id": "inkling",
       "name": "Inkling",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 1000000,
       "pricing": {
@@ -19,6 +20,7 @@
     {
       "id": "inkling-2-small",
       "name": "Inkling 2 Small",
+      "intelligenceIndex": 28,
       "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.03, "outputPer1M": 1 }
@@ -28,6 +30,7 @@
     {
       "id": "inkling-2-mini",
       "name": "Inkling 2 Mini",
+      "intelligenceIndex": 19,
       "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.15, "cachedInputPer1M": 0.015, "outputPer1M": 0.5 }

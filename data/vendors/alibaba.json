@@ -9,6 +9,7 @@
     {
       "id": "qwen4-max",
       "name": "Qwen4-Max",
+      "intelligenceIndex": 39,
       "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 1.5, "cachedInputPer1M": 0.075, "outputPer1M": 4.5 }
@@ -18,6 +19,7 @@
     {
       "id": "qwen3-8-max",
       "name": "Qwen3.8-Max",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 1000000,
       "pricing": {
@@ -28,6 +30,7 @@
     {
       "id": "qwen3-7-plus",
       "name": "Qwen3.7-Plus",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 1000000,
       "pricing": {
@@ -38,6 +41,7 @@
     {
       "id": "qwen3-8-flash",
       "name": "Qwen3.8-Flash",
+      "intelligenceIndex": null,
       "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 0.15, "cachedInputPer1M": 0.016, "outputPer1M": 0.47 }

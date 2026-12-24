@@ -9,6 +9,7 @@
     {
       "id": "grok-4-7",
       "name": "Grok 4.7",
+      "intelligenceIndex": 34,
       "contextWindow": 500000,
       "pricing": {
         "standard": { "inputPer1M": 2, "cachedInputPer1M": 0.5, "outputPer1M": 6 }
@@ -18,6 +19,7 @@
     {
       "id": "grok-4-3",
       "name": "Grok 4.3",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 1000000,
       "pricing": {
@@ -28,6 +30,7 @@
     {
       "id": "grok-4-20-reasoning",
       "name": "Grok 4.20 Reasoning",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 1000000,
       "pricing": {

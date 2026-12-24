@@ -64,6 +64,7 @@ let wasCustomDefined = false;
 const PERIODS = new Set(["auto", "any", "peak", "offPeak"]);
 const SORT_COLUMNS = {
   name: { asc: "name", desc: "name-desc" },
+  intelligence: { asc: "intelligence-asc", desc: "intelligence-desc" },
   input: { asc: "input-asc", desc: "input-desc" },
   cached: { asc: "cached-asc", desc: "cached-desc" },
   output: { asc: "output-asc", desc: "output-desc" },
@@ -380,7 +381,7 @@ function renderTable() {
       : `Showing ${paging.items.length} of ${sorted.length} models · USD`;
 
   if (sorted.length === 0) {
-    els.resultsBody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters.</td></tr>`;
+    els.resultsBody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters.</td></tr>`;
   } else {
     els.resultsBody.innerHTML = paging.items
       .map((r) => {
@@ -402,6 +403,7 @@ function renderTable() {
               r.model.contextWindow ? ` · ${formatContextWindow(r.model.contextWindow)} context` : ""
             }</p>
           </td>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums">${r.model.intelligenceIndex == null ? `<span class="text-muted">N/A</span>` : r.model.intelligenceIndex}</td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums">${formatUnitPrice(r.rates.inputPer1M)}</td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right tabular-nums"
               title="${r.rates.cachedInputPer1M == null ? "No published cached rate — billed at the input rate" : "Cached-input (cache hit) rate"}">
@@ -797,7 +799,7 @@ async function init() {
   } catch (error) {
     console.error(error);
     els.errorBox.style.display = "";
-    els.resultsBody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">Pricing data could not be loaded. Serve the site over HTTP (not file://) — see the README — then reload.</td></tr>`;
+    els.resultsBody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-muted">Pricing data could not be loaded. Serve the site over HTTP (not file://) — see the README — then reload.</td></tr>`;
     return;
   }
 

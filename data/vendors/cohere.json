@@ -9,6 +9,7 @@
     {
       "id": "command-a-plus",
       "name": "Command A+",
+      "intelligenceIndex": 6,
       "contextWindow": 128000,
       "pricing": {
         "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.15, "outputPer1M": 1.5 }
@@ -18,6 +19,7 @@
     {
       "id": "command-a",
       "name": "Command A",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 256000,
       "pricing": {
@@ -28,6 +30,7 @@
     {
       "id": "command-a-reasoning",
       "name": "Command A Reasoning",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 256000,
       "pricing": {
@@ -38,6 +41,7 @@
     {
       "id": "aya-expanse-32b",
       "name": "Aya Expanse 32B",
+      "intelligenceIndex": null,
       "older": true,
       "contextWindow": 128000,
       "pricing": {

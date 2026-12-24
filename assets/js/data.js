@@ -67,6 +67,13 @@ export function validateVendorFile(data, filename = "vendor file") {
     if (model.older !== undefined && typeof model.older !== "boolean") {
       throw new Error(`${where}: older must be a boolean.`);
     }
+    if (
+      model.intelligenceIndex !== undefined &&
+      model.intelligenceIndex !== null &&
+      (!Number.isFinite(model.intelligenceIndex) || model.intelligenceIndex < 0)
+    ) {
+      throw new Error(`${where}: intelligenceIndex must be null or a finite number >= 0.`);
+    }
     const present = RATE_KEYS.filter((k) => model.pricing[k] !== undefined);
     if (present.length === 0) {
       throw new Error(`${where}: pricing needs at least one of standard/peak/offPeak.`);
