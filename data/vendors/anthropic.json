@@ -3,7 +3,7 @@
     "id": "anthropic",
     "name": "Anthropic",
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-    "asOf": "2026-12-22"
+    "asOf": "2026-12-24"
   },
   "models": [
     {
@@ -34,9 +34,19 @@
       "notes": "Cached price is the cache-read (hit) rate."
     },
     {
+      "id": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "intelligenceIndex": 34,
+      "pricing": {
+        "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.01, "outputPer1M": 0.5 }
+      },
+      "notes": "Cached price is the cache-read (hit) rate. Rates shown are for prompts up to 100K tokens; prompts over 100K tokens are billed 5x ($0.50 input / $0.05 cached / $2.50 output) — not modeled here."
+    },
+    {
       "id": "claude-haiku-4-5",
       "name": "Claude Haiku 4.5",
       "intelligenceIndex": null,
+      "older": true,
       "pricing": {
         "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.1, "outputPer1M": 5 }
       },
