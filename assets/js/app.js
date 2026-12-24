@@ -282,11 +282,6 @@ function deltaText(result, cheapest) {
   return `+${pct.toFixed(1).replace(/\.0$/, "")}%`;
 }
 
-function barWidth(result, cheapest) {
-  if (!cheapest || cheapest.cost.total <= 0 || result.cost.total <= 0) return 0;
-  return Math.max(2, Math.min(100, (cheapest.cost.total / result.cost.total) * 100));
-}
-
 function renderTray(allResults) {
   const pinned = allResults
     .filter((r) => state.pinned.has(r.key))
@@ -416,13 +411,8 @@ function renderTable() {
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right">
             <span class="font-semibold tabular-nums">${formatUSD(r.cost.total)}</span>
           </td>
-          <td class="whitespace-nowrap px-2 py-3 sm:px-4">
-            <div class="flex items-center justify-end gap-2">
-              <span class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full border border-line bg-surface">
-                <span class="block h-full bg-accent" style="width:${barWidth(r, cheapest)}%"></span>
-              </span>
-              <span class="shrink-0 text-right text-xs text-muted tabular-nums">${deltaText(r, cheapest)}</span>
-            </div>
+          <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right">
+            <span class="text-xs text-muted tabular-nums">${deltaText(r, cheapest)}</span>
           </td>
         </tr>`;
       })
