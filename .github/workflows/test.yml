@@ -1,0 +1,21 @@
+name: Test
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # tailwind.css is committed for deploy-without-build; fail if a
+      # markup/template change was made without regenerating it.
+      - name: Check committed CSS is up to date
+        run: |
+          npm run build:css
+          git diff --exit-code -- assets/css/tailwind.css

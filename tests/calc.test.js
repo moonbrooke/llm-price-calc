@@ -53,6 +53,15 @@ test("sortResults handles asc/desc, cached (null falls back to input) and name",
   assert.deepEqual(sortResults(rows, "name-desc").map((r) => r.model.name), ["C", "B", "A"]);
   assert.deepEqual(sortResults(rows, "bogus").map((r) => r.model.name), ["A", "C", "B"]); // falls back to total asc
 });
+test("sortResults sinks $0 usage-cost rows last in total sorts, both directions", () => {
+  const mk = (name, total) => ({ model: { name }, rates: { inputPer1M: 1, cachedInputPer1M: null, outputPer1M: 1 }, cost: { total } });
+  const rows = [mk("Free", 0), mk("B", 5), mk("A", 2)];
+  assert.deepEqual(sortResults(rows, "total-asc").map((r) => r.model.name), ["A", "B", "Free"]);
+  assert.deepEqual(sortResults(rows, "total-desc").map((r) => r.model.name), ["B", "A", "Free"]);
+  assert.deepEqual(sortResults(rows, "bogus").map((r) => r.model.name), ["A", "B", "Free"]); // fallback is total-asc
+  // All-zero (e.g. no tokens entered) degrades to a stable no-op.
+  assert.deepEqual(sortResults([mk("F1", 0), mk("F2", 0)], "total-asc").map((r) => r.model.name), ["F1", "F2"]);
+});
 const exportFixture = [{
   model: { name: 'Model, "Pro"', contextWindow: 128000 },
   vendor: { name: "Acme" },

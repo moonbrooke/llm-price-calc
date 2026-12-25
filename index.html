@@ -7,6 +7,11 @@
     <title>LLM Price Calculator — compare model costs</title>
     <meta name="description"
         content="Estimate and compare LLM API costs by input, output and cached tokens. Data lives in per-vendor JSON files." />
+    <meta property="og:title" content="LLM Price Calculator — compare model costs" />
+    <meta property="og:description"
+        content="Estimate and compare LLM API costs by input, output and cached tokens. Data lives in per-vendor JSON files." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <!-- Prebuilt Tailwind (npm run build:css); committed so deploys need no build step. -->
     <link rel="stylesheet" href="assets/css/tailwind.css" />
@@ -389,8 +394,8 @@
     <footer class="border-t border-line">
         <div class="mx-auto w-full max-w-6xl px-4 py-6 text-center text-xs leading-relaxed text-muted">
             <p>
-                List prices sampled from vendor documentation on 2026-12-22 — vendors change them without
-                notice, so always confirm at the source before budgeting.
+                List prices sampled from vendor documentation on <span id="footer-sampled">—</span> — vendors change
+                them without notice, so always confirm at the source before budgeting.
             </p>
             <p class="mt-1">All calculations happen locally in your browser; nothing is sent anywhere.</p>
         </div>

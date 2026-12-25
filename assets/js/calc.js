@@ -153,7 +153,6 @@ export function sortResults(results, sortKey = "total-asc") {
   const dir = String(sortKey).endsWith("-desc") ? -1 : 1;
   const base = String(sortKey).replace(/-(asc|desc)$/, "");
   const numeric = {
-    total: (r) => r.cost.total,
     input: (r) => r.rates.inputPer1M,
     // No published cached rate = billed at the input rate, so sort by that.
     cached: (r) => r.rates.cachedInputPer1M ?? r.rates.inputPer1M,
@@ -174,11 +173,21 @@ export function sortResults(results, sortKey = "total-asc") {
       if (bMissing) return -1;
       return dir * (av - bv);
     });
-  } else if (numeric[base]) {
+  } else if (base === "total" || !numeric[base]) {
+    // $0 usage-cost rows are free-trial endpoints, not production prices:
+    // they sink below every paid row in both directions (and in the
+    // unknown-key fallback, which is total-ascending). With no tokens
+    // entered every row is $0, so the comparison degrades to a no-op.
+    const factor = base === "total" ? dir : 1;
+    sorted.sort((a, b) => {
+      const aFree = a.cost.total === 0;
+      const bFree = b.cost.total === 0;
+      if (aFree !== bFree) return aFree ? 1 : -1;
+      return factor * (a.cost.total - b.cost.total);
+    });
+  } else {
     const get = numeric[base];
     sorted.sort((a, b) => dir * (get(a) - get(b)));
-  } else {
-    sorted.sort((a, b) => a.cost.total - b.cost.total);
   }
   return sorted;
 }

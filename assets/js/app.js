@@ -62,6 +62,9 @@ const PAGE_SIZE = 20;
 // Custom model is auto-pinned only on the undefined -> defined transition
 // (a manual unpin while rates stay defined is respected).
 let wasCustomDefined = false;
+// Set when the URL explicitly listed pinned models, so the first render
+// respects that list instead of auto-pinning Custom Pricing over it.
+let pinnedFromURL = false;
 
 const SORT_COLUMNS = {
   name: { asc: "name", desc: "name-desc" },
@@ -99,8 +102,24 @@ function escapeHTML(value) {
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STATE_KEY) ?? "{}");
+    // Saved values are untrusted (older versions, hand-edited storage):
+    // accept only values the URL parser would accept, per key.
+    const isNonNegativeNumber = (v) => Number.isFinite(v) && v >= 0;
+    const validators = {
+      inputTokens: isNonNegativeNumber,
+      outputTokens: isNonNegativeNumber,
+      cachedTokens: isNonNegativeNumber,
+      hitRate: (v) => Number.isFinite(v),
+      customInputPer1M: (v) => v === null || isNonNegativeNumber(v),
+      customCachedPer1M: (v) => v === null || isNonNegativeNumber(v),
+      customOutputPer1M: (v) => v === null || isNonNegativeNumber(v),
+      cacheMode: (v) => v === "tokens" || v === "rate",
+      sort: (v) => SORTS.has(v),
+      hideOlderModels: (v) => typeof v === "boolean",
+    };
     for (const key of Object.keys(DEFAULTS)) {
-      if (saved[key] !== undefined) state[key] = saved[key];
+      if (saved[key] === undefined || !validators[key]?.(saved[key])) continue;
+      state[key] = key === "hitRate" ? Math.min(100, Math.max(0, saved[key])) : saved[key];
     }
   } catch {
     /* ignore corrupt/unavailable storage */
@@ -163,9 +182,18 @@ function applyURLState() {
   num("input", "inputTokens");
   num("output", "outputTokens");
   num("cached", "cachedTokens");
-  num("customInput", "customInputPer1M");
-  num("customCached", "customCachedPer1M");
-  num("customOutput", "customOutputPer1M");
+  // Custom rates are plain USD decimals: parseCount's k/M suffixes would
+  // silently turn "customInput=1k" into $1000/1M.
+  const numDecimal = (param, key) => {
+    if (!params.has(param)) return;
+    const text = params.get(param).trim();
+    if (!text) return;
+    const v = Number(text);
+    if (Number.isFinite(v) && v >= 0) { state[key] = v; applied = true; }
+  };
+  numDecimal("customInput", "customInputPer1M");
+  numDecimal("customCached", "customCachedPer1M");
+  numDecimal("customOutput", "customOutputPer1M");
   if (params.has("hitRate")) {
     const v = parseCount(params.get("hitRate"));
     if (Number.isFinite(v)) { state.hitRate = Math.min(100, Math.max(0, v)); applied = true; }
@@ -185,8 +213,9 @@ function applyURLState() {
     const v = parseInt(params.get("page"), 10);
     if (Number.isFinite(v) && v >= 1) { state.page = v; applied = true; }
   }
-  if (params.get("pinned")) {
-    state.pinned = new Set(params.get("pinned").split(",").map((s) => s.trim()).filter(Boolean));
+  if (params.has("pinned")) {
+    state.pinned = new Set((params.get("pinned") ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+    pinnedFromURL = true;
     applied = true;
   }
   return applied;
@@ -315,18 +344,17 @@ function renderTable() {
   const allResults = buildResults(vendors, usage);
   const custom = customResult(readCustomRates(), usage);
   if (custom) {
-    if (!wasCustomDefined) state.pinned.add(custom.key);
+    if (!wasCustomDefined && !pinnedFromURL) state.pinned.add(custom.key);
     allResults.push(custom);
   }
   wasCustomDefined = Boolean(custom);
-  // $0 rows are free-trial endpoints (e.g. NVIDIA NIM), not production
-  // prices, so "cheapest" (badge / vs-cheapest column) ignores them when
-  // paid models exist.
-  const cheapest = pickCheapest(allResults);
+  pinnedFromURL = false; // only the first render defers to a URL pinned list
 
   const query = state.search.trim().toLowerCase();
   const filtered = allResults.filter((r) => {
-    if (state.vendorIds.size && !state.vendorIds.has(r.vendor.id)) return false;
+    // Custom Pricing is user-defined, not one of the vendor chips: the
+    // vendor filter never hides it.
+    if (r.vendor.id !== "custom" && state.vendorIds.size && !state.vendorIds.has(r.vendor.id)) return false;
     if (state.hideOlderModels && r.model.older) return false;
     if (state.pinnedOnly && !state.pinned.has(r.key)) return false;
     if (
@@ -338,6 +366,12 @@ function renderTable() {
     return true;
   });
   const sorted = sortResults(filtered, state.sort);
+  // "Cheapest" (badge / vs-cheapest column) is relative to the models that
+  // pass the current filters, so the badge is always on a visible row and
+  // percentages never compare against a hidden/filtered-out model. $0
+  // rows are free-trial endpoints, so pickCheapest ignores them when paid
+  // models exist in the pool.
+  const cheapest = pickCheapest(sorted);
   lastVisibleResults = sorted;
   lastAllResults = allResults;
   lastUsage = usage;
@@ -345,10 +379,25 @@ function renderTable() {
   const paging = paginate(sorted, state.page, PAGE_SIZE);
   state.page = paging.page; // keep clamped page in sync (also reflected in URL)
 
-  els.resultCount.textContent = `Showing ${paging.items.length} of ${sorted.length} models · USD`;
+  els.resultCount.textContent = paging.items.length
+    ? `Showing ${(paging.page - 1) * paging.perPage + 1}–${(paging.page - 1) * paging.perPage + paging.items.length} of ${paging.totalItems} models · USD`
+    : `Showing 0 of ${paging.totalItems} models · USD`;
 
   if (sorted.length === 0) {
-    els.resultsBody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters.</td></tr>`;
+    // Name the active filters so an empty table caused by e.g. "older
+    // models hidden" is diagnosable instead of mysterious.
+    const activeFilters = [];
+    if (query) activeFilters.push(`search “${escapeHTML(state.search.trim())}”`);
+    if (state.vendorIds.size) {
+      const names = [...state.vendorIds]
+        .map((id) => escapeHTML(vendors.find((v) => v.vendor.id === id)?.vendor.name ?? id))
+        .join(", ");
+      activeFilters.push(`vendors: ${names}`);
+    }
+    if (state.hideOlderModels) activeFilters.push("older models hidden");
+    if (state.pinnedOnly) activeFilters.push("selected only");
+    const hint = activeFilters.length ? ` (${activeFilters.join(", ")})` : "";
+    els.resultsBody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters${hint}. Try clearing one or more of them.</td></tr>`;
   } else {
     els.resultsBody.innerHTML = paging.items
       .map((r) => {
@@ -486,6 +535,7 @@ function renderStats() {
   els.statModels.textContent = modelCount;
   els.statVendors.textContent = vendors.length;
   els.statAsof.textContent = latestAsOf ?? "—";
+  els.footerSampled.textContent = latestAsOf ?? "—";
 }
 
 function renderVendorChips() {
@@ -721,6 +771,7 @@ async function init() {
     statModels: "stat-models",
     statVendors: "stat-vendors",
     statAsof: "stat-asof",
+    footerSampled: "footer-sampled",
     errorBox: "error-box",
   };
   for (const [key, id] of Object.entries(elementIds)) {
