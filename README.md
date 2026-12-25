@@ -2,8 +2,7 @@
 
 A static website to estimate and compare LLM API costs. Enter input tokens,
 output tokens and cached input (as a token count or a hit-rate percentage),
-and every model in the data set is priced instantly — including peak /
-off-peak rates where a vendor charges them.
+and every model in the data set is priced instantly.
 
 ## Run it locally
 
@@ -56,7 +55,7 @@ assets/
   favicon.svg
   js/
     app.js                  form state, rendering, comparison tray
-    calc.js                 pure pricing logic (peak/off-peak, cost, sorting)
+    calc.js                 pure pricing logic (cost, sorting)
     data.js                 loads + validates the vendor JSON files
     format.js               currency/number formatting, "200k"/"1.5M" parsing
     theme.js                light/dark toggle (persisted, OS-aware)
@@ -70,8 +69,9 @@ data/vendors/
 ## Data format
 
 One JSON file per vendor in `data/vendors/`, listed in `index.json`.
-All prices are USD per 1M tokens. A model defines one `standard` rate set,
-or `peak`/`offPeak` rate sets, or both:
+All prices are USD per 1M tokens. A model defines one `standard` rate set.
+Vendors that charge differently by time of day (DeepSeek) list the variant
+rates as separate models (e.g. `… — Peak` and `… — Off-peak`):
 
 ```jsonc
 {
@@ -79,24 +79,23 @@ or `peak`/`offPeak` rate sets, or both:
     "id": "deepseek",
     "name": "DeepSeek",
     "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
-    "asOf": "2026-12-22",
-    "peakSchedule": {                       // optional; enables "Auto" peak detection
-      "days": [1, 2, 3, 4, 5],              // UTC weekdays, JS convention (0 = Sun)
-      "rangesUtc": [{ "start": "01:00", "end": "04:00" }],
-      "note": "Shown in the pricing reference."
-    }
+    "asOf": "2026-12-22"
   },
   "models": [
     {
-      "id": "deepseek-flash",
-      "name": "DeepSeek V4.1 Flash",
+      "id": "deepseek-flash-peak",
+      "name": "DeepSeek V4.1 Flash — Peak",
       "contextWindow": 1000000,             // optional
       "intelligenceIndex": 40,              // optional; Artificial Analysis Intelligence Index, or null (see below)
       "pricing": {
-        "peak":    { "inputPer1M": 0.3,  "cachedInputPer1M": 0.006, "outputPer1M": 1.2 },
-        "offPeak": { "inputPer1M": 0.15, "cachedInputPer1M": 0.003, "outputPer1M": 0.6 }
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.006, "outputPer1M": 1.2 }
       },
       "notes": "Optional caveats shown under the vendor table."
+    },
+    {
+      "id": "deepseek-flash-off-peak",
+      "name": "DeepSeek V4.1 Flash — Off-peak",
+      // …same fields, with the off-peak rates…
     }
   ]
 }
@@ -106,9 +105,6 @@ Rules the calculator follows:
 
 - `cachedInputPer1M` may be `null` when a vendor publishes no cached rate;
   cached tokens are then billed at the standard input rate (shown as “—”).
-- Period resolution: `Auto` uses the vendor's `peakSchedule` (UTC) when
-  present, otherwise `standard`. An explicitly chosen period falls back to
-  whichever rate set the model actually defines.
 - Cached tokens are a subset of input tokens and are clamped to the
   input total.
 - `intelligenceIndex` is the model's score on the
@@ -126,7 +122,7 @@ Rules the calculator follows:
 
 ### Adding or updating a vendor/model
 
-1. Add/edit the model's rate sets in `data/vendors/<vendor>.json` and set
+1. Add/edit the model's rate set in `data/vendors/<vendor>.json` and set
    `asOf` to the day you sampled the prices from `sourceUrl`.
 2. For a new vendor, create the file and add its filename to
    `data/vendors/index.json`. No code changes needed.
@@ -141,19 +137,18 @@ the source before budgeting.
 - **Inputs:** input/output tokens per request (accepts `200k`, `1.5M`, …)
   and cached input as tokens or hit-rate %. All costs are per request.
 - **Custom costs:** enter your own USD-per-1M input/cached/output rates
-  (under “Pricing period”) to add a priced “Custom model” row to the
-  comparison; a blank cached rate is billed at the input rate.
+  to add a priced “Custom model” row to the comparison; a blank cached
+  rate is billed at the input rate.
 - **Compare:** all models priced for the same usage in one sortable table
   (click a column header to sort; search + multi-select vendor filter);
   tick rows to pin models into a side-by-side comparison tray with cost
   breakdowns.
-- **Share & export:** the full scenario (usage, period, sort, filters,
-  pinned models) is reflected in the URL — use “Copy share link”. Export
-  the visible results as CSV (download or copy) or copy a plain-text
+- **Share & export:** the full scenario (usage, sort, filters, pinned
+  models) is reflected in the URL — use “Copy share link”. Export the
+  visible results as CSV (download or copy) or copy a plain-text
   comparison summary.
-- **Peak/off-peak:** Auto (current UTC time), Any (both peak and off-peak
-  rows where defined), Peak or Off-peak. Models without differentiated
-  pricing always use their standard rates.
+- **Peak/off-peak:** DeepSeek lists its peak and off-peak rates as separate
+  models (“— Peak” / “— Off-peak”); choose the variant matching when you run.
 - **Light/dark mode:** toggle in the header, persisted in `localStorage`,
   defaults to your OS preference. Usage inputs persist too.
 - **Tests:** `npm test` runs the unit tests for the pricing logic and

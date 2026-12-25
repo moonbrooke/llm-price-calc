@@ -2,7 +2,7 @@
   "name": "llm-price-calc",
   "private": true,
   "version": "1.0.0",
-  "description": "Static LLM price calculator: compare model costs by input, output and cached tokens, with peak/off-peak pricing.",
+  "description": "Static LLM price calculator: compare model costs by input, output and cached tokens.",
   "type": "module",
   "scripts": {
     "serve": "npx --yes serve .",

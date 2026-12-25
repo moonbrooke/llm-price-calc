@@ -3,38 +3,70 @@
     "id": "deepseek",
     "name": "DeepSeek",
     "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
-    "asOf": "2026-12-22",
-    "peakSchedule": {
-      "days": [1, 2, 3, 4, 5],
-      "rangesUtc": [
-        { "start": "01:00", "end": "04:00" },
-        { "start": "06:00", "end": "10:00" }
-      ],
-      "note": "Peak hours are 01:00–04:00 and 06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays. All other hours are off-peak. Auto mode ignores holidays."
-    }
+    "asOf": "2026-12-22"
   },
   "models": [
     {
-      "id": "deepseek-flash",
-      "name": "DeepSeek V4.1 Flash (Latest)",
+      "id": "deepseek-4-1-flash-1214-peak",
+      "name": "DeepSeek V4.1 Flash 1214 (Peak)",
       "intelligenceIndex": 40,
       "contextWindow": 1000000,
       "pricing": {
-        "peak": { "inputPer1M": 0.3, "cachedInputPer1M": 0.006, "outputPer1M": 1.2 },
-        "offPeak": { "inputPer1M": 0.15, "cachedInputPer1M": 0.003, "outputPer1M": 0.6 }
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.006, "outputPer1M": 1.2 }
       },
-      "notes": "Served by DeepSeek-V4.1-Flash-1214 (model id: deepseek-flash). Max output 384K tokens."
+      "notes": "Served by DeepSeek-V4.1-Flash-1214 (model id: deepseek-flash). Max output 384K tokens. Peak rates: peak hours are 01:00–04:00 and 06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays."
     },
     {
-      "id": "deepseek-v4-pro",
-      "name": "DeepSeek V4 Pro",
+      "id": "deepseek-4-1-flash-1214-off-peak",
+      "name": "DeepSeek V4.1 Flash 1214 (Off-peak)",
+      "intelligenceIndex": 40,
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.15, "cachedInputPer1M": 0.003, "outputPer1M": 0.6 }
+      },
+      "notes": "Served by DeepSeek-V4.1-Flash-1214 (model id: deepseek-flash). Max output 384K tokens. Off-peak rates (half of peak): all hours other than peak hours (01:00–04:00 and 06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays)."
+    },
+    {
+      "id": "deepseek-4-1-flash-1017-peak",
+      "name": "DeepSeek V4.1 Flash 1017 (Peak)",
+      "older": true,
+      "intelligenceIndex": 31,
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.006, "outputPer1M": 1.2 }
+      },
+      "notes": "Max output 384K tokens. Peak rates: peak hours are 01:00–04:00 and 06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays."
+    },
+    {
+      "id": "deepseek-4-1-flash-1017-off-peak",
+      "name": "DeepSeek V4.1 Flash 1017 (Off-peak)",
+      "older": true,
+      "intelligenceIndex": 31,
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.15, "cachedInputPer1M": 0.003, "outputPer1M": 0.6 }
+      },
+      "notes": "Max output 384K tokens. Off-peak rates (half of peak): all hours other than peak hours (01:00–04:00 and 06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays)."
+    },
+    {
+      "id": "deepseek-v4-pro-peak",
+      "name": "DeepSeek V4 Pro (Peak)",
       "intelligenceIndex": null,
       "contextWindow": 1000000,
       "pricing": {
-        "peak": { "inputPer1M": 1.32, "cachedInputPer1M": 0.044, "outputPer1M": 3.96 },
-        "offPeak": { "inputPer1M": 0.66, "cachedInputPer1M": 0.022, "outputPer1M": 1.98 }
+        "standard": { "inputPer1M": 1.32, "cachedInputPer1M": 0.044, "outputPer1M": 3.96 }
       },
-      "notes": "Off-peak rates are half of peak rates."
+      "notes": "Peak rates: peak hours are 01:00–04:00 and 06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays."
+    },
+    {
+      "id": "deepseek-v4-pro-off-peak",
+      "name": "DeepSeek V4 Pro (Off-peak)",
+      "intelligenceIndex": null,
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.66, "cachedInputPer1M": 0.022, "outputPer1M": 1.98 }
+      },
+      "notes": "Off-peak rates are half of peak rates: all hours other than peak hours (01:00–04:00 and 06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays)."
     }
   ]
 }

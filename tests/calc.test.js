@@ -1,27 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isPeakNow, getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText, sortResults, calculateCost, customResult, paginate } from "../assets/js/calc.js";
+import { getEffectiveUsage, buildResults, pickCheapest, resultsToCSV, comparisonToText, sortResults, calculateCost, customResult, paginate } from "../assets/js/calc.js";
 
-const wrapSchedule = { days: [1], rangesUtc: [{ start: "22:00", end: "02:00" }] }; // Mon only
-
-test("wrap-midnight range: evening of listed day is peak", () => {
-  assert.equal(isPeakNow(wrapSchedule, new Date("2026-12-21T23:00Z")), true); // Mon
-});
-test("wrap-midnight range: after-midnight tail is peak", () => {
-  assert.equal(isPeakNow(wrapSchedule, new Date("2026-12-22T01:00Z")), true); // Tue 01:00
-});
-test("wrap-midnight range: early morning of listed day is not peak", () => {
-  assert.equal(isPeakNow(wrapSchedule, new Date("2026-12-21T01:00Z")), false); // Mon 01:00
-});
-test("wrap-midnight range: after tail ends is not peak", () => {
-  assert.equal(isPeakNow(wrapSchedule, new Date("2026-12-22T03:00Z")), false);
-});
-test("non-wrapping range respects day list", () => {
-  const s = { days: [1, 2, 3, 4, 5], rangesUtc: [{ start: "01:00", end: "04:00" }] };
-  assert.equal(isPeakNow(s, new Date("2026-12-21T02:00Z")), true); // Mon
-  assert.equal(isPeakNow(s, new Date("2026-12-20T02:00Z")), false); // Sun
-  assert.equal(isPeakNow(s, new Date("2026-12-21T05:00Z")), false);
-});
 test("cached tokens clamp to input", () => {
   const u = getEffectiveUsage({ inputTokens: 100, cachedTokens: 250, outputTokens: 10 });
   assert.equal(u.cachedPerRequest, 100);
@@ -76,15 +56,14 @@ test("sortResults handles asc/desc, cached (null falls back to input) and name",
 const exportFixture = [{
   model: { name: 'Model, "Pro"', contextWindow: 128000 },
   vendor: { name: "Acme" },
-  differentiated: false, periodLabel: "Standard rates",
   rates: { inputPer1M: 1, cachedInputPer1M: null, outputPer1M: 2 },
   cost: { total: 0.123456, input: 0.1, cached: 0.003456, output: 0.02 },
 }];
 test("resultsToCSV quotes commas/quotes and blanks null cached rate", () => {
   const lines = resultsToCSV(exportFixture).split("\n");
-  assert.match(lines[0], /^Model,Vendor,Period/);
+  assert.match(lines[0], /^Model,Vendor,Context window/);
   assert.ok(lines[1].startsWith('"Model, ""Pro"""'));
-  assert.ok(lines[1].includes("Acme,Standard,128000,1,,2,0.123456"));
+  assert.ok(lines[1].includes("Acme,128000,1,,2,0.123456"));
 });
 test("comparisonToText summarises usage and costs", () => {
   const text = comparisonToText(exportFixture, { inputPerRequest: 1000, cachedPerRequest: 100, outputPerRequest: 50 });
@@ -92,11 +71,14 @@ test("comparisonToText summarises usage and costs", () => {
   assert.ok(text.includes("1000 input tokens"));
   assert.equal(comparisonToText([], null), "");
 });
-test("any period expands differentiated models only", () => {
+test("buildResults yields one standard-priced result per model", () => {
   const vendors = [
-    { vendor: { id: "ds", name: "DS" }, models: [{ id: "m", name: "M", pricing: { peak: { inputPer1M: 1, cachedInputPer1M: null, outputPer1M: 2 }, offPeak: { inputPer1M: 0.5, cachedInputPer1M: null, outputPer1M: 1 } } }] },
+    { vendor: { id: "ds", name: "DS" }, models: [
+      { id: "m-peak", name: "M — Peak", pricing: { standard: { inputPer1M: 1, cachedInputPer1M: null, outputPer1M: 2 } } },
+      { id: "m-off-peak", name: "M — Off-peak", pricing: { standard: { inputPer1M: 0.5, cachedInputPer1M: null, outputPer1M: 1 } } },
+    ] },
     { vendor: { id: "x", name: "X" }, models: [{ id: "n", name: "N", pricing: { standard: { inputPer1M: 1, cachedInputPer1M: 0, outputPer1M: 1 } } }] },
   ];
-  const keys = buildResults(vendors, getEffectiveUsage({ inputTokens: 1000, outputTokens: 100 }), "any").map((r) => r.key);
-  assert.deepEqual(keys, ["ds/m#peak", "ds/m#offPeak", "x/n"]);
+  const keys = buildResults(vendors, getEffectiveUsage({ inputTokens: 1000, outputTokens: 100 })).map((r) => r.key);
+  assert.deepEqual(keys, ["ds/m-peak", "ds/m-off-peak", "x/n"]);
 });

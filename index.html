@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LLM Price Calculator — compare model costs</title>
     <meta name="description"
-        content="Estimate and compare LLM API costs by input, output and cached tokens, including peak/off-peak pricing. Data lives in per-vendor JSON files." />
+        content="Estimate and compare LLM API costs by input, output and cached tokens. Data lives in per-vendor JSON files." />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <!-- Prebuilt Tailwind (npm run build:css); committed so deploys need no build step. -->
     <link rel="stylesheet" href="assets/css/tailwind.css" />
@@ -62,13 +62,11 @@
             <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Token cost estimator</p>
             <h1 class="mt-2 text-3xl font-semibold tracking-wide sm:text-4xl">What will your LLM usage cost?</h1>
             <p class="mx-auto mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
-                Enter your token usage once and compare every model side by side — cache-aware,
-                with peak/off-peak rates where vendors charge them.
+                Enter your token usage once and compare every model side by side — cache-aware.
             </p>
             <p class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted">
                 <span>Per-1M-token pricing</span><span class="text-line">•</span>
                 <span>Cached-input discounts</span><span class="text-line">•</span>
-                <span>Peak / off-peak</span><span class="text-line">•</span>
                 <span>Runs entirely in your browser</span>
             </p>
         </div>
@@ -173,18 +171,6 @@
                             class="mt-2 text-xs text-amber-600 dark:text-amber-400">
                             Cached tokens exceed input tokens — the cached amount is capped at the input total.
                         </p>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend class="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">Pricing
-                            period</legend>
-                        <div id="period-mode" class="seg" role="group" aria-label="Pricing period">
-                            <button type="button" data-value="auto" data-active="false">Auto</button>
-                            <button type="button" data-value="any" data-active="true">Any</button>
-                            <button type="button" data-value="peak" data-active="false">Peak</button>
-                            <button type="button" data-value="offPeak" data-active="false">Off-peak</button>
-                        </div>
-                        <p id="period-hint" class="mt-2 text-xs leading-relaxed text-muted"></p>
                     </fieldset>
 
                     <fieldset>
@@ -378,12 +364,12 @@
                     </p>
                 </article>
                 <article class="rounded-lg border border-line bg-card p-5">
-                    <h3 class="text-sm font-semibold">Peak &amp; off-peak</h3>
+                    <h3 class="text-sm font-semibold">DeepSeek peak &amp; off-peak</h3>
                     <p class="mt-2 text-sm leading-relaxed text-muted">
-                        Some vendors charge differently by time of day (currently DeepSeek). “Auto” picks the
-                        rate set that applies right now in UTC; you can also force Peak or Off-peak, or show both with
-                        “Any”.
-                        Models without differentiated pricing always use their standard rates.
+                        DeepSeek charges differently by time of day, so its peak and off-peak rates are listed
+                        as separate models (“— Peak” / “— Off-peak”). Peak hours are 01:00–04:00 and
+                        06:00–10:00 UTC, Monday–Friday, excluding Chinese public holidays; pick the variant
+                        that matches when you run.
                     </p>
                 </article>
             </div>

@@ -10,8 +10,6 @@ import {
   comparisonToText,
   customResult,
   getEffectiveUsage,
-  hasDifferentiatedPricing,
-  isPeakNow,
   paginate,
   pickCheapest,
   resultsToCSV,
@@ -27,8 +25,9 @@ import {
 } from "./format.js";
 import { initTheme } from "./theme.js";
 
-// v3: defaults changed (period = "any", cache mode = "rate");
-// pre-v3 saved usage preferences are intentionally not migrated.
+// v3: cache mode defaults to "rate"; pre-v3 saved usage preferences are
+// intentionally not migrated. Unknown saved keys (e.g. the removed pricing
+// period) are ignored by loadState, which only copies DEFAULTS keys.
 const STATE_KEY = "llm-price-calc-usage-v3";
 
 const DEFAULTS = {
@@ -37,7 +36,6 @@ const DEFAULTS = {
   cacheMode: "rate", // "tokens" | "rate"
   cachedTokens: 10000,
   hitRate: 50, // percent, used in "rate" mode
-  period: "any", // "auto" | "any" | "peak" | "offPeak"
   customInputPer1M: null, // user-entered custom rates (USD/1M); null = blank
   customCachedPer1M: null,
   customOutputPer1M: null,
@@ -61,7 +59,6 @@ const PAGE_SIZE = 20;
 // (a manual unpin while rates stay defined is respected).
 let wasCustomDefined = false;
 
-const PERIODS = new Set(["auto", "any", "peak", "offPeak"]);
 const SORT_COLUMNS = {
   name: { asc: "name", desc: "name-desc" },
   intelligence: { asc: "intelligence-asc", desc: "intelligence-desc" },
@@ -101,8 +98,6 @@ function loadState() {
     for (const key of Object.keys(DEFAULTS)) {
       if (saved[key] !== undefined) state[key] = saved[key];
     }
-    // Legacy saved value: the "Standard" period option was replaced by "Any".
-    if (state.period === "standard") state.period = "any";
   } catch {
     /* ignore corrupt/unavailable storage */
   }
@@ -130,7 +125,6 @@ function syncURLState() {
     if (state.cacheMode !== DEFAULTS.cacheMode) p.set("cacheMode", state.cacheMode);
     if (state.cacheMode === "tokens") setNum("cached", state.cachedTokens, DEFAULTS.cachedTokens);
     else setNum("hitRate", Math.round(state.hitRate * 10) / 10, DEFAULTS.hitRate);
-    if (state.period !== DEFAULTS.period) p.set("period", state.period);
     setNum("customInput", state.customInputPer1M, DEFAULTS.customInputPer1M);
     setNum("customCached", state.customCachedPer1M, DEFAULTS.customCachedPer1M);
     setNum("customOutput", state.customOutputPer1M, DEFAULTS.customOutputPer1M);
@@ -173,7 +167,6 @@ function applyURLState() {
     if (Number.isFinite(v)) { state.hitRate = Math.min(100, Math.max(0, v)); applied = true; }
   }
   if (["tokens", "rate"].includes(params.get("cacheMode"))) { state.cacheMode = params.get("cacheMode"); applied = true; }
-  if (PERIODS.has(params.get("period"))) { state.period = params.get("period"); applied = true; }
   if (SORTS.has(params.get("sort"))) { state.sort = params.get("sort"); applied = true; }
   if (params.has("hideOlder")) { state.hideOlderModels = params.get("hideOlder") !== "0"; applied = true; }
   // "vendors" (multi) wins; legacy single "vendor" param still accepted.
@@ -249,32 +242,6 @@ function setSegmented(container, value) {
   });
 }
 
-function periodHintText() {
-  const differentiated = vendors.filter(
-    (v) =>
-      v.vendor.peakSchedule ||
-      v.models.some((m) => hasDifferentiatedPricing(m)),
-  );
-  if (state.period === "auto") {
-    const parts = differentiated.map((v) => {
-      if (v.vendor.peakSchedule) {
-        return `${v.vendor.name} is at ${isPeakNow(v.vendor.peakSchedule) ? "peak" : "off-peak"} rates right now (auto, UTC)`;
-      }
-      return `${v.vendor.name} differentiates peak/off-peak`;
-    });
-    return parts.length
-      ? `${parts.join("; ")}. Other vendors use standard rates.`
-      : "Other vendors use standard rates.";
-  }
-  if (state.period === "any") {
-    return differentiated.length
-      ? `Showing both peak and off-peak variants for ${differentiated.map((v) => v.vendor.name).join(", ")}; other models use standard rates.`
-      : "No vendor differentiates peak/off-peak; showing standard rates.";
-  }
-  const label = { peak: "Peak", offPeak: "Off-peak" }[state.period] ?? "Standard";
-  return `Showing ${label.toLowerCase()} rates where defined; models without ${label.toLowerCase()} pricing fall back to another published rate set.`;
-}
-
 function deltaText(result, cheapest) {
   if (!cheapest || cheapest.cost.total <= 0) return "—";
   if (result.cost.total <= 0) return "Free trial";
@@ -300,9 +267,7 @@ function renderTray(allResults) {
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <h4 class="truncate text-sm font-semibold">${escapeHTML(r.model.name)}</h4>
-            <p class="text-xs text-muted">${escapeHTML(r.vendor.name)}${
-              r.differentiated ? ` · ${escapeHTML(r.periodLabel.replace(" rates", ""))}` : ""
-            }</p>
+            <p class="text-xs text-muted">${escapeHTML(r.vendor.name)}</p>
           </div>
           <button type="button" class="text-muted hover:text-ink" data-unpin="${escapeHTML(r.key)}"
             aria-label="Remove ${escapeHTML(r.model.name)} from comparison">✕</button>
@@ -343,7 +308,7 @@ function updateSortIndicators() {
 function renderTable() {
   updateSortIndicators();
   const usage = readUsage();
-  const allResults = buildResults(vendors, usage, state.period);
+  const allResults = buildResults(vendors, usage);
   const custom = customResult(readCustomRates(), usage);
   if (custom) {
     if (!wasCustomDefined) state.pinned.add(custom.key);
@@ -376,13 +341,7 @@ function renderTable() {
   const paging = paginate(sorted, state.page, PAGE_SIZE);
   state.page = paging.page; // keep clamped page in sync (also reflected in URL)
 
-  // In "any" period, differentiated models appear once per variant, so
-  // rows can exceed the distinct model count — say both when they differ.
-  const distinctModels = new Set(allResults.map((r) => `${r.vendor.id}/${r.model.id}`)).size;
-  els.resultCount.textContent =
-    allResults.length !== distinctModels
-      ? `Showing ${paging.items.length} of ${sorted.length} rows · ${distinctModels} models · USD`
-      : `Showing ${paging.items.length} of ${sorted.length} models · USD`;
+  els.resultCount.textContent = `Showing ${paging.items.length} of ${sorted.length} models · USD`;
 
   if (sorted.length === 0) {
     els.resultsBody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-muted">No models match the current filters.</td></tr>`;
@@ -401,7 +360,6 @@ function renderTable() {
               <span class="font-semibold break-words">${escapeHTML(r.model.name)}</span>
               ${isCheapest ? `<span class="badge-solid">Cheapest</span>` : ""}
               ${r.model.older ? `<span class="badge-outline">Older</span>` : ""}
-              ${r.differentiated ? `<span class="badge-outline">${escapeHTML(r.periodLabel.replace(" rates", ""))}</span>` : ""}
             </div>
             <p class="mt-0.5 text-xs text-muted">${escapeHTML(r.vendor.name)}${
               r.model.contextWindow ? ` · ${formatContextWindow(r.model.contextWindow)} context` : ""
@@ -431,7 +389,6 @@ function renderTable() {
     `${formatNumber(usage.cachedPerRequest)} cached of ${formatNumber(usage.inputPerRequest)} input tokens · ${formatPercent(hitRate)} hit rate`;
   els.cacheWarning.style.display = usage.cachedExceedsInput ? "" : "none";
 
-  els.periodHint.textContent = periodHintText();
   renderPagination(paging);
   renderTray(allResults);
   saveState();
@@ -454,30 +411,19 @@ function renderPagination(paging) {
 }
 
 function rateRows(vendorFile) {
-  const rows = [];
-  for (const model of vendorFile.models) {
-    const entries = hasDifferentiatedPricing(model)
-      ? [
-          model.pricing.peak && ["Peak", model.pricing.peak],
-          model.pricing.offPeak && ["Off-peak", model.pricing.offPeak],
-          model.pricing.standard && ["Standard", model.pricing.standard],
-        ].filter(Boolean)
-      : [["Standard", model.pricing.standard]].filter(([, rates]) => rates);
-
-    for (const [label, rates] of entries) {
-      rows.push(`
+  return vendorFile.models
+    .map((model) => {
+      const rates = model.pricing.standard;
+      return `
         <tr class="border-t border-line">
-          <td class="px-2 py-2.5 font-medium break-words sm:px-4">${escapeHTML(model.name)}${
-            entries.length > 1 ? ` <span class="badge-outline">${escapeHTML(label)}</span>` : ""
-          }</td>
+          <td class="px-2 py-2.5 font-medium break-words sm:px-4">${escapeHTML(model.name)}</td>
           <td class="px-2 py-2.5 sm:px-4 text-right tabular-nums">${formatUnitPrice(rates.inputPer1M)}</td>
           <td class="px-2 py-2.5 sm:px-4 text-right tabular-nums">${formatUnitPrice(rates.cachedInputPer1M)}</td>
           <td class="px-2 py-2.5 sm:px-4 text-right tabular-nums">${formatUnitPrice(rates.outputPer1M)}</td>
           <td class="hidden px-2 py-2.5 sm:px-4 text-right tabular-nums text-muted sm:table-cell">${formatContextWindow(model.contextWindow)}</td>
-        </tr>`);
-    }
-  }
-  return rows.join("");
+        </tr>`;
+    })
+    .join("");
 }
 
 function renderReference() {
@@ -519,14 +465,9 @@ function renderReference() {
           </table>
         </div>
         ${
-          notes || v.peakSchedule?.note
+          notes
             ? `<div class="border-t border-line px-5 py-4 text-xs leading-relaxed text-muted">
-                 ${
-                   v.peakSchedule?.note
-                     ? `<p class="mb-2"><strong class="text-ink">Peak/off-peak:</strong> ${escapeHTML(v.peakSchedule.note)}</p>`
-                     : ""
-                 }
-                 ${notes ? `<ul class="list-disc space-y-1 pl-4">${notes}</ul>` : ""}
+                 <ul class="list-disc space-y-1 pl-4">${notes}</ul>
                </div>`
             : ""
         }
@@ -580,7 +521,6 @@ function applyStateToForm() {
   els.searchInput.value = state.search;
   els.pinnedOnly.checked = state.pinnedOnly;
   els.hideOlderModels.checked = state.hideOlderModels;
-  setSegmented(els.periodMode, state.period);
   setCacheMode(state.cacheMode);
 }
 
@@ -619,15 +559,6 @@ function bindEvents() {
     const button = event.target.closest("[data-value]");
     if (!button) return;
     setCacheMode(button.dataset.value);
-    renderTable();
-  });
-
-  els.periodMode.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-value]");
-    if (!button) return;
-    state.period = button.dataset.value;
-    state.page = 1;
-    setSegmented(els.periodMode, state.period);
     renderTable();
   });
 
@@ -752,8 +683,6 @@ async function init() {
     cacheDerived: "cache-derived",
     cacheWarning: "cache-warning",
     cacheMode: "cache-mode",
-    periodMode: "period-mode",
-    periodHint: "period-hint",
     resetUsage: "reset-usage",
     copyLink: "copy-link",
     exportCsv: "export-csv",
@@ -813,11 +742,6 @@ async function init() {
   renderStats();
   renderReference();
   renderTable();
-
-  // "Auto" peak/off-peak follows the clock; refresh periodically.
-  setInterval(() => {
-    if (state.period === "auto") renderTable();
-  }, 60_000);
 }
 
 init();

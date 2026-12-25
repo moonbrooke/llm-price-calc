@@ -26,11 +26,7 @@ test("rejects duplicate model ids and missing rate sets", () => {
   const d = base(); d.models.push(structuredClone(d.models[0]));
   assert.throws(() => validateVendorFile(d, "acme.json"), /duplicate/);
   const e = base(); e.models[0].pricing = {};
-  assert.throws(() => validateVendorFile(e, "acme.json"), /at least one/);
-});
-test("rejects bad peakSchedule", () => {
-  const d = base(); d.vendor.peakSchedule = { days: [9], rangesUtc: [{ start: "25:00", end: "26:00" }] };
-  assert.throws(() => validateVendorFile(d, "acme.json"), /peakSchedule/);
+  assert.throws(() => validateVendorFile(e, "acme.json"), /standard/);
 });
 test("all shipped vendor files validate and match index.json", () => {
   const dir = new URL("../data/vendors/", import.meta.url);

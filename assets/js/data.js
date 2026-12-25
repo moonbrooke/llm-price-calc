@@ -14,9 +14,6 @@ async function fetchJSON(url) {
   return response.json();
 }
 
-const RATE_KEYS = ["standard", "peak", "offPeak"];
-const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
-
 function isNonEmptyString(v) {
   return typeof v === "string" && v.trim() !== "";
 }
@@ -44,15 +41,6 @@ export function validateVendorFile(data, filename = "vendor file") {
   if (!Array.isArray(data.models) || data.models.length === 0) {
     throw new Error(`${filename} is not a valid vendor file (needs a non-empty models array).`);
   }
-  if (v.peakSchedule !== undefined) {
-    const s = v.peakSchedule;
-    const daysOk = s?.days === undefined || (Array.isArray(s.days) && s.days.every((d) => Number.isInteger(d) && d >= 0 && d <= 6));
-    const rangesOk = Array.isArray(s?.rangesUtc) && s.rangesUtc.length > 0 &&
-      s.rangesUtc.every((r) => HHMM.test(r?.start ?? "") && HHMM.test(r?.end ?? ""));
-    if (!daysOk || !rangesOk) {
-      throw new Error(`${filename}: vendor.peakSchedule needs valid days (0-6) and rangesUtc ([{start,end}] as HH:MM).`);
-    }
-  }
   const seen = new Set();
   for (const model of data.models) {
     const where = `${filename}: model ${model?.id ?? "(missing id)"}`;
@@ -74,11 +62,10 @@ export function validateVendorFile(data, filename = "vendor file") {
     ) {
       throw new Error(`${where}: intelligenceIndex must be null or a finite number >= 0.`);
     }
-    const present = RATE_KEYS.filter((k) => model.pricing[k] !== undefined);
-    if (present.length === 0) {
-      throw new Error(`${where}: pricing needs at least one of standard/peak/offPeak.`);
+    if (model.pricing.standard === undefined) {
+      throw new Error(`${where}: pricing needs a standard rate set.`);
     }
-    for (const key of present) validateRates(model.pricing[key] ?? {}, `${where} (${key})`);
+    validateRates(model.pricing.standard ?? {}, `${where} (standard)`);
   }
   return data;
 }
