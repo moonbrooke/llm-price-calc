@@ -301,7 +301,7 @@ function renderTray(allResults) {
       <article class="rounded-lg border border-line bg-card p-4">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <h4 class="truncate text-sm font-semibold">${escapeHTML(r.model.name)}</h4>
+            <h4 class="truncate text-sm font-semibold" title="${escapeHTML(r.model.name)}">${escapeHTML(r.model.name)}</h4>
             <p class="text-xs text-muted">${escapeHTML(r.vendor.name)}</p>
           </div>
           <button type="button" class="text-muted hover:text-ink" data-unpin="${escapeHTML(r.key)}"
