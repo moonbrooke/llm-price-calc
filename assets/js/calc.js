@@ -4,7 +4,9 @@
  *
  * Data shape (see data/vendors/*.json):
  *   model.pricing.standard
- *     -> { inputPer1M, cachedInputPer1M (nullable), outputPer1M }  (USD)
+ *     -> { inputPer1M, cachedInputPer1M, outputPer1M }  (USD, all nullable)
+ *   Null input+output rates = unpriced model (no per-token price published,
+ *   e.g. subscription-only); see isUnpricedRates.
  * Vendors that charge differently by time of day (DeepSeek) list their
  * peak and off-peak rates as separate models.
  */
@@ -26,9 +28,20 @@ export function getEffectiveUsage({ inputTokens = 0, cachedTokens = 0, outputTok
 }
 
 /**
+ * True when a model publishes no per-token price at all (both input and
+ * output rates null, e.g. subscription-only models). Such rows have no
+ * meaningful usage cost and are displayed as "—", never as $0/free.
+ */
+export function isUnpricedRates(rates) {
+  return rates?.inputPer1M == null && rates?.outputPer1M == null;
+}
+
+/**
  * Cost per request for one rate set given effective usage.
  * A null cachedInputPer1M means no published cache discount:
  * cached tokens are then billed at the standard input rate.
+ * Null input/output rates price as $0 here; check isUnpricedRates first
+ * when displaying.
  */
 export function calculateCost(rates, usage) {
   const inputPrice = rates?.inputPer1M ?? 0;
@@ -89,7 +102,7 @@ export function resultsToCSV(results) {
     lines.push([
       r.model.name, r.vendor.name,
       r.model.contextWindow ?? "", r.rates.inputPer1M, r.rates.cachedInputPer1M ?? "", r.rates.outputPer1M,
-      r.cost.total.toFixed(6), r.model.intelligenceIndex ?? "N/A",
+      isUnpricedRates(r.rates) ? "" : r.cost.total.toFixed(6), r.model.intelligenceIndex ?? "N/A",
     ].map(csvCell).join(","));
   }
   return lines.join("\n");
@@ -106,8 +119,10 @@ export function comparisonToText(pinned, usage) {
   ];
   for (const r of pinned) {
     lines.push(
-      `${r.model.name} (${r.vendor.name}): ${money(r.cost.total)} ` +
-      `(input ${money(r.cost.input)}, cached ${money(r.cost.cached)}, output ${money(r.cost.output)})`,
+      isUnpricedRates(r.rates)
+        ? `${r.model.name} (${r.vendor.name}): no per-token price (subscription only)`
+        : `${r.model.name} (${r.vendor.name}): ${money(r.cost.total)} ` +
+          `(input ${money(r.cost.input)}, cached ${money(r.cost.cached)}, output ${money(r.cost.output)})`,
     );
   }
   return lines.join("\n");
@@ -187,7 +202,17 @@ export function sortResults(results, sortKey = "total-asc") {
     });
   } else {
     const get = numeric[base];
-    sorted.sort((a, b) => dir * (get(a) - get(b)));
+    // Unpriced models (null rate) always sort last, in both directions.
+    sorted.sort((a, b) => {
+      const av = get(a);
+      const bv = get(b);
+      const aMissing = !Number.isFinite(av);
+      const bMissing = !Number.isFinite(bv);
+      if (aMissing && bMissing) return 0;
+      if (aMissing) return 1;
+      if (bMissing) return -1;
+      return dir * (av - bv);
+    });
   }
   return sorted;
 }

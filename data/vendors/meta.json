@@ -3,20 +3,31 @@
     "id": "meta",
     "name": "Meta",
     "sourceUrl": "https://ai.developer.meta.com/docs/pricing-rate-limits",
-    "asOf": "2026-12-22"
+    "asOf": "2026-12-25"
   },
   "models": [
+    {
+      "id": "muse-wonder-full-1-0",
+      "name": "Muse Wonder Full 1.0",
+      "intelligenceIndex": 46,
+      "contextWindow": 1048576,
+      "pricing": {
+        "standard": { "inputPer1M": null, "cachedInputPer1M": null, "outputPer1M": null }
+      },
+      "notes": "Higher-capability Muse Wonder variant. Meta publishes no per-token price: it is not available on the pay-as-you-go Model API and is included only with a Muse Code subscription (Power Usage $50/mo, Maximum Usage $200/mo), so the rates here are null (shown as “—”), not $0/free. Setting reasoning effort to max on Muse Wonder does not select Full."
+    },
     {
       "id": "muse-wonder-1-0",
       "name": "Muse Wonder 1.0",
       "intelligenceIndex": 40,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 4, "cachedInputPer1M": 0.2, "outputPer1M": 20 }
       },
-      "notes": "Meta Model API, Standard mode. No long-context premium."
+      "notes": "Meta Model API, Standard mode. No long-context premium. Web-search grounding ($2.50/1K queries) is billed separately."
     },
     {
-      "id": "muse-spark",
+      "id": "muse-spark-1-3",
       "name": "Muse Spark 1.3",
       "intelligenceIndex": null,
       "contextWindow": 1000000,

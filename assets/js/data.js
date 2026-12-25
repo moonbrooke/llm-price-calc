@@ -19,14 +19,14 @@ function isNonEmptyString(v) {
 }
 
 function validateRates(rates, where) {
-  for (const field of ["inputPer1M", "outputPer1M"]) {
-    if (!Number.isFinite(rates[field]) || rates[field] < 0) {
-      throw new Error(`${where}: ${field} must be a finite number >= 0.`);
+  // Any rate may be null when the vendor publishes no such price: a null
+  // cached rate bills at the input rate, and null input+output rates mean
+  // the model has no per-token price at all (e.g. subscription-only).
+  for (const field of ["inputPer1M", "cachedInputPer1M", "outputPer1M"]) {
+    const value = rates[field];
+    if (value !== null && value !== undefined && (!Number.isFinite(value) || value < 0)) {
+      throw new Error(`${where}: ${field} must be null or a finite number >= 0.`);
     }
-  }
-  const cached = rates.cachedInputPer1M;
-  if (cached !== null && cached !== undefined && (!Number.isFinite(cached) || cached < 0)) {
-    throw new Error(`${where}: cachedInputPer1M must be null or a finite number >= 0.`);
   }
 }
 

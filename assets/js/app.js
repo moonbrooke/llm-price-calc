@@ -10,6 +10,7 @@ import {
   comparisonToText,
   customResult,
   getEffectiveUsage,
+  isUnpricedRates,
   paginate,
   pickCheapest,
   resultsToCSV,
@@ -276,6 +277,7 @@ function setSegmented(container, value) {
 }
 
 function deltaText(result, cheapest) {
+  if (isUnpricedRates(result.rates)) return "Subs Only";
   if (!cheapest || cheapest.cost.total <= 0) return "—";
   if (result.cost.total <= 0) return "Free trial";
   if (result.key === cheapest.key) return "—";
@@ -306,17 +308,17 @@ function renderTray(allResults) {
             aria-label="Remove ${escapeHTML(r.model.name)} from comparison">✕</button>
         </div>
         <div class="mt-3 flex items-center gap-2">
-          <p class="text-xl font-semibold tabular-nums">${formatUSD(r.cost.total)}</p>
+          <p class="text-xl font-semibold tabular-nums">${isUnpricedRates(r.rates) ? "Subs Only" : formatUSD(r.cost.total)}</p>
           ${cheapest && r.key === cheapest.key ? `<span class="badge-solid">Cheapest</span>` : ""}
         </div>
-        <p class="text-xs text-muted">usage cost</p>
+        <p class="text-xs text-muted">${isUnpricedRates(r.rates) ? "no per-token price" : "usage cost"}</p>
         <dl class="mt-3 space-y-1 border-t border-line pt-3 text-xs">
-          <div class="flex justify-between"><dt class="text-muted">Input</dt><dd class="tabular-nums">${formatUSD(r.cost.input)}</dd></div>
-          <div class="flex justify-between"><dt class="text-muted">Cached input</dt><dd class="tabular-nums">${formatUSD(r.cost.cached)}</dd></div>
-          <div class="flex justify-between"><dt class="text-muted">Output</dt><dd class="tabular-nums">${formatUSD(r.cost.output)}</dd></div>
+          <div class="flex justify-between"><dt class="text-muted">Input</dt><dd class="tabular-nums">${isUnpricedRates(r.rates) ? "—" : formatUSD(r.cost.input)}</dd></div>
+          <div class="flex justify-between"><dt class="text-muted">Cached input</dt><dd class="tabular-nums">${isUnpricedRates(r.rates) ? "—" : formatUSD(r.cost.cached)}</dd></div>
+          <div class="flex justify-between"><dt class="text-muted">Output</dt><dd class="tabular-nums">${isUnpricedRates(r.rates) ? "—" : formatUSD(r.cost.output)}</dd></div>
           <div class="flex justify-between"><dt class="text-muted">AA Intelligence Index</dt><dd class="tabular-nums">${r.model.intelligenceIndex == null ? `<span class="text-muted">N/A</span>` : r.model.intelligenceIndex}</dd></div>
         ${
-          cheapest && cheapest.cost.total > 0 && r.key !== cheapest.key
+          cheapest && cheapest.cost.total > 0 && r.key !== cheapest.key && !isUnpricedRates(r.rates)
             ? `<div class="flex justify-between"><dt class="text-muted">VS Cheapest</dt><dd class="tabular-nums">${deltaText(r, cheapest)}</dd></div>`
             : ""
         }
@@ -413,6 +415,7 @@ function renderTable() {
               <span class="font-semibold break-words">${escapeHTML(r.model.name)}</span>
               ${isCheapest ? `<span class="badge-solid">Cheapest</span>` : ""}
               ${r.model.older ? `<span class="badge-outline">Older</span>` : ""}
+              ${isUnpricedRates(r.rates) ? `<span class="badge-outline">Subs Only</span>` : ""}
             </div>
             <p class="mt-0.5 text-xs text-muted">${escapeHTML(r.vendor.name)}${
               r.model.contextWindow ? ` · ${formatContextWindow(r.model.contextWindow)} context` : ""
@@ -421,12 +424,12 @@ function renderTable() {
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center tabular-nums">${r.model.intelligenceIndex == null ? `<span class="text-muted">N/A</span>` : r.model.intelligenceIndex}</td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center tabular-nums">${formatUnitPrice(r.rates.inputPer1M)}</td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center tabular-nums"
-              title="${r.rates.cachedInputPer1M == null ? "No published cached rate — billed at the input rate" : "Cached-input (cache hit) rate"}">
+              title="${isUnpricedRates(r.rates) ? "No per-token price — subscription only" : r.rates.cachedInputPer1M == null ? "No published cached rate — billed at the input rate" : "Cached-input (cache hit) rate"}">
             ${formatUnitPrice(r.rates.cachedInputPer1M)}
           </td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center tabular-nums">${formatUnitPrice(r.rates.outputPer1M)}</td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-center">
-            <span class="font-semibold tabular-nums">${formatUSD(r.cost.total)}</span>
+            ${isUnpricedRates(r.rates) ? `<span class="text-muted" title="No per-token price — subscription only">—</span>` : `<span class="font-semibold tabular-nums">${formatUSD(r.cost.total)}</span>`}
           </td>
           <td class="whitespace-nowrap px-2 py-3 sm:px-4 text-right">
             <span class="text-xs text-muted tabular-nums">${deltaText(r, cheapest)}</span>

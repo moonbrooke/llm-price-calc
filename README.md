@@ -105,6 +105,10 @@ Rules the calculator follows:
 
 - `cachedInputPer1M` may be `null` when a vendor publishes no cached rate;
   cached tokens are then billed at the standard input rate (shown as “—”).
+- `inputPer1M`/`outputPer1M` may similarly be `null` when a vendor publishes
+  no per-token price at all (e.g. subscription-only Muse Wonder Full); with
+  both null the model is unpriced — shown as “—”, excluded from “Cheapest”,
+  and sunk last when sorting by a null rate.
 - Cached tokens are a subset of input tokens and are clamped to the
   input total.
 - `intelligenceIndex` is the model's score on the
