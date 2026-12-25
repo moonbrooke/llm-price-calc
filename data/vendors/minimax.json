@@ -41,7 +41,7 @@
       "name": "MiniMax M3",
       "intelligenceIndex": null,
       "older": true,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.06, "outputPer1M": 1.2 }
       },

@@ -10,7 +10,7 @@
       "id": "hy4",
       "name": "Hy4",
       "intelligenceIndex": 32,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.834, "cachedInputPer1M": 0.042, "outputPer1M": 2.501 }
       },
@@ -21,7 +21,7 @@
       "name": "Hy4 Flash",
       "older": true,
       "intelligenceIndex": 22,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.07, "cachedInputPer1M": 0.003, "outputPer1M": 0.281 }
       },
@@ -31,7 +31,7 @@
       "id": "hy4-1-flash",
       "name": "Hy4.1 Flash",
       "intelligenceIndex": null,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.07, "cachedInputPer1M": 0.003, "outputPer1M": 0.281 }
       },
@@ -53,7 +53,7 @@
       "name": "Hy-MT3-Pro",
       "intelligenceIndex": null,
       "older": true,
-      "contextWindow": 8000,
+      "contextWindow": 8192,
       "pricing": {
         "standard": { "inputPer1M": 0.074, "cachedInputPer1M": null, "outputPer1M": 0.295 }
       },
@@ -64,7 +64,7 @@
       "name": "Hy-MT3-Plus",
       "intelligenceIndex": null,
       "older": true,
-      "contextWindow": 8000,
+      "contextWindow": 8192,
       "pricing": {
         "standard": { "inputPer1M": 0.074, "cachedInputPer1M": null, "outputPer1M": 0.295 }
       },
@@ -75,7 +75,7 @@
       "name": "Hy-MT3-Lite",
       "intelligenceIndex": null,
       "older": true,
-      "contextWindow": 8000,
+      "contextWindow": 8192,
       "pricing": {
         "standard": { "inputPer1M": 0.044, "cachedInputPer1M": null, "outputPer1M": 0.177 }
       },

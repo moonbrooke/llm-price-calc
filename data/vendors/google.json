@@ -10,6 +10,7 @@
       "id": "gemini-4-carbon",
       "name": "Gemini 4 Carbon",
       "intelligenceIndex": 55,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 4, "cachedInputPer1M": 0.2, "outputPer1M": 20 }
       },
@@ -19,6 +20,7 @@
       "id": "gemini-4-neon",
       "name": "Gemini 4 Neon",
       "intelligenceIndex": 59,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 3, "cachedInputPer1M": 0.15, "outputPer1M": 15 }
       },
@@ -28,7 +30,7 @@
       "id": "gemini-helium",
       "name": "Gemini Helium",
       "intelligenceIndex": 55,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 1.5, "cachedInputPer1M": 0.075, "outputPer1M": 7.5 }
       },
@@ -38,7 +40,7 @@
       "id": "gemini-4-hydrogen",
       "name": "Gemini 4 Hydrogen",
       "intelligenceIndex": 51,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 1.5, "cachedInputPer1M": 0.075, "outputPer1M": 7.5 }
       },
@@ -60,6 +62,7 @@
       "name": "Gemini Robotics ER 2 Preview",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 131072,
       "pricing": {
         "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.1, "outputPer1M": 5 }
       },
@@ -70,6 +73,7 @@
       "name": "Gemini Robotics ER 2 Streaming Preview",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 131072,
       "pricing": {
         "standard": { "inputPer1M": 1, "cachedInputPer1M": null, "outputPer1M": 5 }
       },
@@ -80,6 +84,7 @@
       "name": "Gemini 3.1 Pro Preview",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 2, "cachedInputPer1M": 0.2, "outputPer1M": 12 }
       },
@@ -90,6 +95,7 @@
       "name": "Gemini 3.1 Pro Preview (Custom Tools)",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 2, "cachedInputPer1M": 0.2, "outputPer1M": 12 }
       },
@@ -99,6 +105,7 @@
       "id": "gemini-3-8-flash",
       "name": "Gemini 3.8 Flash",
       "intelligenceIndex": null,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.75, "cachedInputPer1M": 0.075, "outputPer1M": 3.75 }
       },
@@ -109,6 +116,7 @@
       "name": "Gemini 3.6 Flash",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.75, "cachedInputPer1M": 0.075, "outputPer1M": 3.75 }
       },
@@ -119,6 +127,7 @@
       "name": "Gemini 3.5 Flash-Lite",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.03, "outputPer1M": 2.5 }
       },
@@ -129,6 +138,7 @@
       "name": "Gemini 3.1 Flash-Lite",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.25, "cachedInputPer1M": 0.025, "outputPer1M": 1.5 }
       },
@@ -139,6 +149,7 @@
       "name": "Gemini 3 Flash Preview",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.5, "cachedInputPer1M": 0.05, "outputPer1M": 3 }
       },
@@ -149,6 +160,7 @@
       "name": "Gemini 2.5 Flash-Lite",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.01, "outputPer1M": 0.4 }
       },

@@ -21,7 +21,7 @@
       "id": "ergo-1-0",
       "name": "Amazon Ergo 1.0",
       "intelligenceIndex": 35,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.03, "outputPer1M": 3 }
       },

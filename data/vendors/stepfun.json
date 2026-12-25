@@ -42,7 +42,7 @@
       "name": "Step-1o Turbo Vision",
       "intelligenceIndex": null,
       "older": true,
-      "contextWindow": 32000,
+      "contextWindow": 32768,
       "pricing": {
         "standard": { "inputPer1M": 0.36, "cachedInputPer1M": 0.07, "outputPer1M": 1.15 }
       },

@@ -10,6 +10,7 @@
       "id": "glm-5-4",
       "name": "GLM-5.4",
       "intelligenceIndex": 37,
+      "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 1.4, "cachedInputPer1M": 0.26, "outputPer1M": 4.4 }
       },
@@ -31,6 +32,7 @@
       "name": "GLM-5",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 202752,
       "pricing": {
         "standard": { "inputPer1M": 1, "cachedInputPer1M": 0.2, "outputPer1M": 3.2 }
       },
@@ -40,6 +42,7 @@
       "id": "glm-5-3-flashx",
       "name": "GLM-5.3-FlashX",
       "intelligenceIndex": null,
+      "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 0.37, "cachedInputPer1M": 0.075, "outputPer1M": 1.25 }
       },
@@ -49,6 +52,7 @@
       "id": "glm-5-3-flash",
       "name": "GLM-5.3-Flash",
       "intelligenceIndex": 26,
+      "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 0.15, "cachedInputPer1M": 0.03, "outputPer1M": 0.5 }
       },

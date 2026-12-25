@@ -11,7 +11,7 @@
       "name": "Nemotron 3 Ultra 550B A55B",
       "intelligenceIndex": null,
       "older": true,
-      "contextWindow": 1048576,
+      "contextWindow": 1000000,
       "pricing": {
         "standard": { "inputPer1M": 0, "cachedInputPer1M": null, "outputPer1M": 0 }
       },
@@ -22,7 +22,7 @@
       "name": "Nemotron 3 Super 120B A12B",
       "intelligenceIndex": null,
       "older": true,
-      "contextWindow": 1048576,
+      "contextWindow": 262144,
       "pricing": {
         "standard": { "inputPer1M": 0, "cachedInputPer1M": null, "outputPer1M": 0 }
       },

@@ -10,6 +10,7 @@
       "id": "mistral-large-4",
       "name": "Mistral Large 4",
       "intelligenceIndex": 24,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.7, "cachedInputPer1M": 0.07, "outputPer1M": 2.1 }
       },
@@ -20,6 +21,7 @@
       "name": "Magistral Medium",
       "intelligenceIndex": null,
       "older": true,
+      "contextWindow": 262144,
       "pricing": {
         "standard": { "inputPer1M": 2, "cachedInputPer1M": null, "outputPer1M": 5 }
       },
@@ -29,6 +31,7 @@
       "id": "mistral-small-4",
       "name": "Mistral Small 4",
       "intelligenceIndex": null,
+      "contextWindow": 256000,
       "pricing": {
         "standard": { "inputPer1M": 0.15, "cachedInputPer1M": null, "outputPer1M": 0.6 }
       },
@@ -38,6 +41,7 @@
       "id": "mistral-5-flash",
       "name": "Mistral 5 Flash",
       "intelligenceIndex": 37,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.21, "cachedInputPer1M": 0.025, "outputPer1M": 0.6 }
       },
@@ -47,6 +51,7 @@
       "id": "mistral-5-nano",
       "name": "Mistral 5 Nano",
       "intelligenceIndex": 34,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.105, "cachedInputPer1M": 0.0125, "outputPer1M": 0.3 }
       },

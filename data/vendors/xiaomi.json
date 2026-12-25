@@ -10,7 +10,7 @@
       "id": "mimo-v2-6-pro",
       "name": "MiMo-V2.6-Pro",
       "intelligenceIndex": 27,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.435, "cachedInputPer1M": 0.0036, "outputPer1M": 0.87 }
       },
@@ -20,7 +20,7 @@
       "id": "mimo-v2-6-flash",
       "name": "MiMo-V2.6-Flash",
       "intelligenceIndex": null,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 0.14, "cachedInputPer1M": 0.0028, "outputPer1M": 0.28 }
       },
@@ -30,7 +30,7 @@
       "id": "mimo-v2-6-pro-ultraspeed",
       "name": "MiMo-V2.6-Pro Ultraspeed",
       "intelligenceIndex": null,
-      "contextWindow": 1000000,
+      "contextWindow": 1048576,
       "pricing": {
         "standard": { "inputPer1M": 4.35, "cachedInputPer1M": 0.036, "outputPer1M": 8.7 }
       },

@@ -10,7 +10,7 @@
       "id": "solar-pro-4",
       "name": "Solar Pro 4",
       "intelligenceIndex": null,
-      "contextWindow": 512000,
+      "contextWindow": 524288,
       "pricing": {
         "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.06, "outputPer1M": 1.2 }
       },
@@ -20,7 +20,7 @@
       "id": "solar-pro-4-contributor",
       "name": "Solar Pro 4 (Contributor)",
       "intelligenceIndex": null,
-      "contextWindow": 512000,
+      "contextWindow": 524288,
       "pricing": {
         "standard": { "inputPer1M": 0.09, "cachedInputPer1M": 0.018, "outputPer1M": 0.36 }
       },
@@ -51,7 +51,7 @@
       "name": "Solar Mini 4",
       "intelligenceIndex": null,
       "older": true,
-      "contextWindow": 512000,
+      "contextWindow": 524288,
       "pricing": {
         "standard": { "inputPer1M": 0.1, "cachedInputPer1M": 0.01, "outputPer1M": 0.4 }
       },
