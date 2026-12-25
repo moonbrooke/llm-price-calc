@@ -1,7 +1,7 @@
 {
   "vendor": {
     "id": "alibaba",
-    "name": "Alibaba Cloud (Qwen)",
+    "name": "Alibaba (Qwen)",
     "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
     "asOf": "2026-12-22"
   },

@@ -1,7 +1,7 @@
 {
   "vendor": {
     "id": "xai",
-    "name": "xAI",
+    "name": "xAI (Grok)",
     "sourceUrl": "https://docs.x.ai/developers/models",
     "asOf": "2026-12-22"
   },
