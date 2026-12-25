@@ -131,8 +131,8 @@ export function customResult(rates, usage) {
   };
   return {
     key: "custom/custom",
-    vendor: { id: "custom", name: "Custom" },
-    model: { id: "custom", name: "User's Custom" },
+    vendor: { id: "custom", name: "User-defined" },
+    model: { id: "custom", name: "Custom Pricing" },
     rates: normalized,
     cost: calculateCost(normalized, usage),
   };
