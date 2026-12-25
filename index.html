@@ -174,14 +174,17 @@
                     </fieldset>
 
                     <fieldset>
-                        <legend class="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">Custom model
-                            costs <span class="font-normal normal-case">(USD / 1M tokens)</span>
-                        </legend>
+                        <div class="flex mb-5 items-center justify-between">
+                            <h2 class="text-sm font-semibold uppercase tracking-[0.12em]">Custom model costs</h2>
+                        </div>
+                        <!-- <legend class="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">Custom model -->
+                        <!--     costs <span class="font-normal normal-case">(USD / 1M tokens)</span> -->
+                        <!-- </legend> -->
                         <div class="space-y-3">
                             <div>
                                 <label for="custom-input-price"
                                     class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                                    Input
+                                    Input <span class="font-normal normal-case">(USD / 1M tokens)</span>
                                 </label>
                                 <input id="custom-input-price" class="field-input tabular-nums" type="text"
                                     inputmode="decimal" autocomplete="off" placeholder="e.g. 1.50" />
@@ -189,7 +192,7 @@
                             <div>
                                 <label for="custom-cached-price"
                                     class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                                    Cached input
+                                    Cached input <span class="font-normal normal-case">(USD / 1M tokens)</span>
                                 </label>
                                 <input id="custom-cached-price" class="field-input tabular-nums" type="text"
                                     inputmode="decimal" autocomplete="off"
@@ -198,7 +201,7 @@
                             <div>
                                 <label for="custom-output-price"
                                     class="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                                    Output
+                                    Output <span class="font-normal normal-case">(USD / 1M tokens)</span>
                                 </label>
                                 <input id="custom-output-price" class="field-input tabular-nums" type="text"
                                     inputmode="decimal" autocomplete="off" placeholder="e.g. 7.50" />
