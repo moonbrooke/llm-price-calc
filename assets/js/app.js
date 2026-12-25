@@ -489,7 +489,8 @@ function renderStats() {
 }
 
 function renderVendorChips() {
-  const chips = [{ id: "all", name: "All vendors" }, ...vendors.map((v) => v.vendor)];
+  const sortedVendors = [...vendors].sort((a, b) => a.vendor.name.localeCompare(b.vendor.name));
+  const chips = [{ id: "all", name: "All vendors" }, ...sortedVendors.map((v) => v.vendor)];
   els.vendorFilter.innerHTML = chips
     .map((v) => {
       const active = v.id === "all" ? state.vendorIds.size === 0 : state.vendorIds.has(v.id);
