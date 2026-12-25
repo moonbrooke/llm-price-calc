@@ -43,6 +43,10 @@ const DEFAULTS = {
   hideOlderModels: true, // previous-generation models ("older": true in data) hidden from the table
 };
 
+// Form sections, each reset independently by its own Reset button.
+const USAGE_KEYS = ["inputTokens", "outputTokens", "cacheMode", "cachedTokens", "hitRate"];
+const CUSTOM_KEYS = ["customInputPer1M", "customCachedPer1M", "customOutputPer1M"];
+
 const state = {
   ...DEFAULTS,
   search: "",
@@ -621,9 +625,18 @@ function bindEvents() {
   });
 
   els.resetUsage.addEventListener("click", () => {
-    Object.assign(state, DEFAULTS);
+    for (const key of USAGE_KEYS) state[key] = DEFAULTS[key];
     state.page = 1;
     applyStateToForm();
+    renderTable();
+  });
+
+  els.resetCustomCosts.addEventListener("click", () => {
+    for (const key of CUSTOM_KEYS) state[key] = DEFAULTS[key];
+    state.pinned.delete("custom/custom");
+    els.customInputPrice.value = "";
+    els.customCachedPrice.value = "";
+    els.customOutputPrice.value = "";
     renderTable();
   });
 
@@ -684,6 +697,7 @@ async function init() {
     cacheWarning: "cache-warning",
     cacheMode: "cache-mode",
     resetUsage: "reset-usage",
+    resetCustomCosts: "reset-custom-costs",
     copyLink: "copy-link",
     exportCsv: "export-csv",
     copyCsv: "copy-csv",
