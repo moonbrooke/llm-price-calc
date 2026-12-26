@@ -12,7 +12,7 @@
       "intelligenceIndex": 41,
       "contextWindow": 1000000,
       "pricing": {
-        "standard": { "inputPer1M": 0.35, "cachedInputPer1M": 0.035, "outputPer1M": 1.4 }
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.06, "outputPer1M": 0.9 }
       },
       "notes": "Latest native multimodal model (560B total / 25B active; text/image/video input). USD rates are the OpenRouter/ZenMux rates published on Ant Ling's pricing page; the direct API is billed in CNY at ¥2.20 input / ¥0.22 cache-read / ¥8.80 output per 1M tokens."
     },
