@@ -20,6 +20,7 @@
     "stepfun.json",
     "nvidia.json",
     "subquadratic.json",
-    "upstage.json"
+    "upstage.json",
+    "antling.json"
   ]
 }

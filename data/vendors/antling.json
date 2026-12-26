@@ -1,0 +1,52 @@
+{
+  "vendor": {
+    "id": "antling",
+    "name": "Ant Ling",
+    "sourceUrl": "https://developer.ant-ling.com/en/docs/models/price",
+    "asOf": "2026-12-26"
+  },
+  "models": [
+    {
+      "id": "ling-3-3-flash",
+      "name": "Ling-3.3-flash",
+      "intelligenceIndex": 41,
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.35, "cachedInputPer1M": 0.035, "outputPer1M": 1.4 }
+      },
+      "notes": "Latest native multimodal model (560B total / 25B active; text/image/video input). USD rates are the OpenRouter/ZenMux rates published on Ant Ling's pricing page; the direct API is billed in CNY at ¥2.20 input / ¥0.22 cache-read / ¥8.80 output per 1M tokens."
+    },
+    {
+      "id": "ling-3-2-flash",
+      "name": "Ling-3.2-flash",
+      "intelligenceIndex": 30,
+      "older": true,
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.06, "outputPer1M": 0.9 }
+      },
+      "notes": "Superseded by Ling-3.3-flash at the same 560B/25B scale. Native multimodal model (text/image/video input). USD rates are the OpenRouter/ZenMux rates published on Ant Ling's pricing page; the direct API is billed in CNY at ¥2.00 input / ¥0.40 cache-read / ¥6.00 output per 1M tokens."
+    },
+    {
+      "id": "ling-3-2-air",
+      "name": "Ling-3.2-air",
+      "intelligenceIndex": null,
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.075, "cachedInputPer1M": 0.015, "outputPer1M": 0.22 }
+      },
+      "notes": "Smaller native multimodal tier (124B total / 5.5B active; text/image/video input, max output 256K tokens). USD rates are the OpenRouter/ZenMux rates published on Ant Ling's pricing page; the direct API is billed in CNY at ¥0.50 input / ¥0.10 cache-read / ¥1.50 output per 1M tokens."
+    },
+    {
+      "id": "ling-3-1-flash",
+      "name": "Ling-3.1-flash",
+      "intelligenceIndex": null,
+      "older": true,
+      "contextWindow": 1000000,
+      "pricing": {
+        "standard": { "inputPer1M": 0.3, "cachedInputPer1M": 0.06, "outputPer1M": 0.9 }
+      },
+      "notes": "Superseded by Ling-3.2-flash and Ling-3.3-flash at the same 560B/25B scale. List rates shown; a 75%-off promo (direct ¥0.50 / ¥0.10 cache-read / ¥1.50; $0.075 / $0.015 / $0.225 on OpenRouter/ZenMux) runs until 2027-01-01, when list prices resume. Direct CNY list is ¥2.00 input / ¥0.40 cache-read / ¥6.00 output per 1M tokens."
+    }
+  ]
+}
