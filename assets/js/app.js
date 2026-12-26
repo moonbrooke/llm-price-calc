@@ -42,6 +42,7 @@ const DEFAULTS = {
   customOutputPer1M: null,
   sort: "total-asc",
   hideOlderModels: true, // previous-generation models ("older": true in data) hidden from the table
+  compareColumns: 2, // comparison tray grid: 2 | 3 columns (3 applies at the xl breakpoint)
 };
 
 // Form sections, each reset independently by its own Reset button.
@@ -117,6 +118,7 @@ function loadState() {
       cacheMode: (v) => v === "tokens" || v === "rate",
       sort: (v) => SORTS.has(v),
       hideOlderModels: (v) => typeof v === "boolean",
+      compareColumns: (v) => v === 2 || v === 3,
     };
     for (const key of Object.keys(DEFAULTS)) {
       if (saved[key] === undefined || !validators[key]?.(saved[key])) continue;
@@ -154,6 +156,7 @@ function syncURLState() {
     setNum("customOutput", state.customOutputPer1M, DEFAULTS.customOutputPer1M);
     if (state.sort !== DEFAULTS.sort) p.set("sort", state.sort);
     if (state.hideOlderModels !== DEFAULTS.hideOlderModels) p.set("hideOlder", state.hideOlderModels ? "1" : "0");
+    if (state.compareColumns !== DEFAULTS.compareColumns) p.set("compareCols", String(state.compareColumns));
     if (state.vendorIds.size) p.set("vendors", [...state.vendorIds].join(","));
     if (state.search.trim()) p.set("q", state.search.trim());
     if (state.pinnedOnly) p.set("pinnedOnly", "1");
@@ -202,6 +205,7 @@ function applyURLState() {
   if (["tokens", "rate"].includes(params.get("cacheMode"))) { state.cacheMode = params.get("cacheMode"); applied = true; }
   if (SORTS.has(params.get("sort"))) { state.sort = params.get("sort"); applied = true; }
   if (params.has("hideOlder")) { state.hideOlderModels = params.get("hideOlder") !== "0"; applied = true; }
+  if (["2", "3"].includes(params.get("compareCols"))) { state.compareColumns = Number(params.get("compareCols")); applied = true; }
   // "vendors" (multi) wins; legacy single "vendor" param still accepted.
   const vendorParam = params.get("vendors") ?? params.get("vendor");
   if (vendorParam) {
@@ -285,6 +289,18 @@ function deltaText(result, cheapest) {
   return `+${pct.toFixed(1).replace(/\.0$/, "")}%`;
 }
 
+/** Apply the comparison-grid column count (2 by default; 3 adds xl:grid-cols-3). */
+function applyCompareColumns() {
+  const isThree = state.compareColumns === 3;
+  els.compareGrid?.classList.toggle("xl:grid-cols-3", isThree);
+  if (!els.compareColumnsBtn) return;
+  els.compareColumnsBtn.textContent = isThree ? "3 columns" : "2 columns";
+  els.compareColumnsBtn.setAttribute("aria-pressed", String(isThree));
+  els.compareColumnsBtn.title = isThree
+    ? "Switch comparison grid to 2 columns"
+    : "Switch comparison grid to 3 columns";
+}
+
 function renderTray(allResults) {
   const pinned = allResults
     .filter((r) => state.pinned.has(r.key))
@@ -294,6 +310,8 @@ function renderTray(allResults) {
   els.compareEmpty.style.display = pinned.length ? "none" : "";
   els.compareClear.style.display = pinned.length ? "" : "none";
   if (els.copySummary) els.copySummary.style.display = pinned.length ? "" : "none";
+  if (els.compareColumnsBtn) els.compareColumnsBtn.style.display = pinned.length ? "" : "none";
+  applyCompareColumns();
 
   els.compareGrid.innerHTML = pinned
     .map(
@@ -580,6 +598,7 @@ function applyStateToForm() {
   els.pinnedOnly.checked = state.pinnedOnly;
   els.hideOlderModels.checked = state.hideOlderModels;
   setCacheMode(state.cacheMode);
+  applyCompareColumns();
 }
 
 function bindEvents() {
@@ -678,6 +697,12 @@ function bindEvents() {
     renderTable();
   });
 
+  els.compareColumnsBtn?.addEventListener("click", () => {
+    state.compareColumns = state.compareColumns === 3 ? 2 : 3;
+    applyCompareColumns();
+    saveState();
+  });
+
   els.resetUsage.addEventListener("click", () => {
     for (const key of USAGE_KEYS) state[key] = DEFAULTS[key];
     state.page = 1;
@@ -756,6 +781,7 @@ async function init() {
     exportCsv: "export-csv",
     copyCsv: "copy-csv",
     copySummary: "copy-summary",
+    compareColumnsBtn: "compare-columns",
     customInputPrice: "custom-input-price",
     customCachedPrice: "custom-cached-price",
     customOutputPrice: "custom-output-price",

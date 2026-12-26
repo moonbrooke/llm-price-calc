@@ -220,6 +220,11 @@
                     <div class="mb-3 flex items-center justify-between gap-3">
                         <h2 class="text-sm font-semibold uppercase tracking-[0.12em]">Compare selected models</h2>
                         <span class="flex items-center gap-2">
+                            <button id="compare-columns" type="button" style="display:none" aria-pressed="false"
+                                title="Switch comparison grid to 3 columns"
+                                class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">
+                                2 columns
+                            </button>
                             <button id="copy-summary" type="button" style="display:none"
                                 class="rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-accent hover:text-ink">
                                 Copy summary
@@ -236,7 +241,7 @@
                         compare
                         totals and breakdowns side by side.
                     </p>
-                    <div id="compare-grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
+                    <div id="compare-grid" class="grid gap-4 sm:grid-cols-2"></div>
                 </div>
 
                 <!-- Toolbar -->
